@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>邢宇 · 技术博客</title>
+<meta name="description" content="邢宇的技术博客：AI Agent、本地 GPU 推理、多 agent 协作与 MCP 实践。">
+<meta property="og:title" content="邢宇 · 技术博客">
+<meta property="og:description" content="AI Agent / 大模型应用方向的实操笔记：本地 GPU 转写、多 agent 编排、MCP 协作。">
+<meta property="og:type" content="website">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -12,23 +16,35 @@
     <h1>邢宇</h1>
     <p>AI Agent / 大模型应用方向 · 电子信息工程在读 · <a href="https://github.com/koujiaohan">GitHub ↗</a></p>
   </header>
+
+  <div class="about">
+    我是<strong>邢宇</strong>，在读本科生，专注把 AI Agent 真正跑起来而不是停在 demo：本地 GPU 推理、自动化知识摄取、多 agent 协作编排都自己动手落地过。这个博客记录几个我最想讲清楚的项目——每一个都附可运行代码。
+  </div>
+
   <div class="grid">
     <a class="card" href="posts/gpu-transcribe.html">
       <span class="tag">本地推理</span>
       <h2>用 faster-whisper + RTX 4060 把视频转写提速 10 倍</h2>
-      <p>如何彻底摆脱云端 ASR 额度，把 40 分钟音频的转写从 49 分钟压到 5 分钟。</p>
+      <p>如何用一张笔记本显卡，把 40 分钟音频的转写从 49 分钟压到 5 分钟，并彻底甩掉云端 ASR 的额度焦虑。</p>
+      <span class="date">2026-07 · 约 6 分钟阅读</span>
     </a>
     <a class="card" href="posts/agent-orchestrator.html">
       <span class="tag">多 Agent</span>
       <h2>一人公司型 agent 团队：主 agent 怎么编排子 agent</h2>
-      <p>把「主 agent 规划 + 子 agent 分工 + 质检门禁」抽成最小可跑骨架。</p>
+      <p>多 agent 的难点不是更聪明，是会分工。拆解一个「规划 + 分工 + 质检门禁」的最小可跑骨架。</p>
+      <span class="date">2026-07 · 约 7 分钟阅读</span>
     </a>
     <a class="card" href="posts/mcp-collab.html">
       <span class="tag">MCP</span>
       <h2>用 MCP 打通多 agent 协作：group chat 工具集设计</h2>
-      <p>复刻 MCP 核心思想，用 tool 作为 agent 间统一接口实现群组协作。</p>
+      <p>复刻 MCP 核心思想：用标准化的 tool 作为 agent 间统一接口，让多个 agent 像在群里聊天一样协作。</p>
+      <span class="date">2026-07 · 约 6 分钟阅读</span>
     </a>
   </div>
 </div>
+
+<footer class="footer">
+  © 2026 邢宇 · <a href="https://github.com/koujiaohan">GitHub</a> · <a href="https://koujiaohan.github.io">博客</a>
+</footer>
 </body>
 </html>

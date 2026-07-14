@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>主 agent 编排子 agent · 邢宇</title>
+<meta name="description" content="多 agent 系统的难点不是更聪明，是会分工。拆解一个「规划 + 分工 + 质检门禁」的最小可跑骨架。">
+<meta property="og:title" content="一人公司型 agent 团队：主 agent 怎么编排子 agent">
+<meta property="og:description" content="主 agent 规划 + 子 agent 分工 + 质检门禁的最小可跑骨架。">
+<meta property="og:type" content="article">
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -13,6 +17,41 @@
 
   <h2>多 agent 的核心不是「更聪明」，是「会分工」</h2>
   <p>很多人以为 agent 系统的难点是让单个 agent 更聪明。实际落地后你会发现：真正难的是<strong>让多个 agent 各管一摊、互相接力</strong>。一个「主 agent」负责把任务拆开、派发、汇总，若干「子 agent」各司其职，这比一个巨型 prompt 稳定得多。</p>
+
+  <figure class="figure">
+    <svg viewBox="0 0 680 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="主 agent 编排三个子 agent 的架构图">
+      <defs>
+        <marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+          <path d="M0,0 L8,3 L0,6 Z" fill="#57606a"/>
+        </marker>
+        <marker id="arrd" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+          <path d="M0,0 L8,3 L0,6 Z" fill="#c2410c"/>
+        </marker>
+      </defs>
+      <!-- 主 agent -->
+      <rect x="30" y="100" width="170" height="80" rx="10" fill="#eef2ff" stroke="#2563eb" stroke-width="2"/>
+      <text x="115" y="135" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2328">主 Agent</text>
+      <text x="115" y="156" text-anchor="middle" font-size="12" fill="#57606a">Orchestrator</text>
+      <!-- 子 agents -->
+      <rect x="450" y="20"  width="200" height="62" rx="10" fill="#fff" stroke="#e5e7eb" stroke-width="2"/>
+      <text x="550" y="46" text-anchor="middle" font-size="14" font-weight="600" fill="#1f2328">Researcher</text>
+      <text x="550" y="66" text-anchor="middle" font-size="12" fill="#57606a">调研</text>
+      <rect x="450" y="109" width="200" height="62" rx="10" fill="#fff" stroke="#e5e7eb" stroke-width="2"/>
+      <text x="550" y="135" text-anchor="middle" font-size="14" font-weight="600" fill="#1f2328">Writer</text>
+      <text x="550" y="155" text-anchor="middle" font-size="12" fill="#57606a">写稿</text>
+      <rect x="450" y="198" width="200" height="62" rx="10" fill="#fff" stroke="#e5e7eb" stroke-width="2"/>
+      <text x="550" y="224" text-anchor="middle" font-size="14" font-weight="600" fill="#1f2328">Critic</text>
+      <text x="550" y="244" text-anchor="middle" font-size="12" fill="#57606a">质检</text>
+      <!-- 派发箭头 -->
+      <line x1="200" y1="125" x2="448" y2="51"  stroke="#57606a" stroke-width="1.6" marker-end="url(#arr)"/>
+      <line x1="200" y1="140" x2="448" y2="140" stroke="#57606a" stroke-width="1.6" marker-end="url(#arr)"/>
+      <line x1="200" y1="155" x2="448" y2="229" stroke="#57606a" stroke-width="1.6" marker-end="url(#arr)"/>
+      <!-- 质检反馈（虚线） -->
+      <line x1="450" y1="229" x2="452" y2="171" stroke="#c2410c" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrd)"/>
+      <text x="345" y="205" text-anchor="middle" font-size="11" fill="#c2410c">质检反馈（如需修改）</text>
+    </svg>
+    <figcaption>架构：主 agent 规划派发，三个 specialist 各司其职，Critic 对写稿产物做门禁。</figcaption>
+  </figure>
 
   <h2>架构：Orchestrator + 三个 specialist</h2>
   <p>最小可跑骨架（来自 <a href="https://github.com/koujiaohan/ai-agent-orchestrator">ai-agent-orchestrator</a>）：</p>
@@ -57,8 +96,7 @@
         )
         return resp.choices[0].message.content</code></pre>
 
-  <h2>价值</h2>
-  <p>这套骨架是我「一人公司型 agent 团队」的真实缩影：摄取、质检、写稿等流程都是由主 agent 编排子 agent 自动跑完的。理解了这个结构，你就能把任何重复性脑力活拆给 agent 协作。</p>
+  <blockquote><strong>一句话价值：</strong>这套骨架是我「一人公司型 agent 团队」的真实缩影——摄取、质检、写稿等流程都由主 agent 编排子 agent 自动跑完。理解了这个结构，你就能把任何重复性脑力活拆给 agent 协作。</blockquote>
 
   <a class="back" href="../index.html">← 返回首页</a>
 </article>
