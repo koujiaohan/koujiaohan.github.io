@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>主 agent 编排子 agent · 邢宇</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<article>
+  <h1>一人公司型 agent 团队：主 agent 怎么编排子 agent</h1>
+  <div class="meta">2026-07 · 多 Agent · 编排 / 协作</div>
+
+  <h2>多 agent 的核心不是「更聪明」，是「会分工」</h2>
+  <p>很多人以为 agent 系统的难点是让单个 agent 更聪明。实际落地后你会发现：真正难的是<strong>让多个 agent 各管一摊、互相接力</strong>。一个「主 agent」负责把任务拆开、派发、汇总，若干「子 agent」各司其职，这比一个巨型 prompt 稳定得多。</p>
+
+  <h2>架构：Orchestrator + 三个 specialist</h2>
+  <p>最小可跑骨架（来自 <a href="https://github.com/koujiaohan/ai-agent-orchestrator">ai-agent-orchestrator</a>）：</p>
+  <pre><code>class Orchestrator:
+    def __init__(self):
+        self.workers = {
+            "research": ResearcherAgent(),
+            "write":    WriterAgent(),
+            "critique": CriticAgent(),
+        }
+
+    def run(self, request):
+        results = {}
+        for task in self.plan(request):
+            # 质检阶段检查的是「写稿产物」而非原始请求
+            payload = results["write"] if task.name == "critique" else task.payload
+            res = self.route(Task(task.name, payload))
+            results[task.name] = res.output
+        return results</code></pre>
+
+  <h2>最容易写错的地方：质检门禁</h2>
+  <p>我第一版让 <code>CriticAgent</code> 检查<strong>原始请求</strong>，结果无论写得多好都误报「内容过短、缺少方案」。正确做法是让它检查<strong>上游产物</strong>——也就是 writer 的输出。这正是「防幻觉」门禁该有的样子：</p>
+  <pre><code>class CriticAgent(BaseAgent):
+    role = "critic"
+    def _respond(self, text):
+        issues = []
+        if len(text) < 20:
+            issues.append("内容过短，信息量不足")
+        if "方案" not in text:
+            issues.append("缺少明确方案描述")
+        return "质检通过 ✅" if not issues else "需修改：" + "；".join(issues)</code></pre>
+  <p>修完之后，流水线输出变成「调研 → 写稿 → 质检通过 ✅」，逻辑自洽。</p>
+
+  <h2>怎么接真实大模型</h2>
+  <p>演示里 <code>_respond</code> 是规则化假数据，保证 clone 即跑。生产环境只需把各子 agent 的 <code>_respond</code> 换成 API 调用，<strong>调度、路由、汇总逻辑一行都不用改</strong>——这就是「编排层」与「执行层」解耦的价值：</p>
+  <pre><code>class ResearcherAgent(BaseAgent):
+    role = "researcher"
+    def _respond(self, text):
+        resp = openai.chat.completions.create(
+            model="gpt-4o-mini",
+            messages=[{"role": "user", "content": f"调研：{text}"}],
+        )
+        return resp.choices[0].message.content</code></pre>
+
+  <h2>价值</h2>
+  <p>这套骨架是我「一人公司型 agent 团队」的真实缩影：摄取、质检、写稿等流程都是由主 agent 编排子 agent 自动跑完的。理解了这个结构，你就能把任何重复性脑力活拆给 agent 协作。</p>
+
+  <a class="back" href="../index.html">← 返回首页</a>
+</article>
+</body>
+</html>

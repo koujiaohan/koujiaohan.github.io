@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>本地 GPU 转写提速 10 倍 · 邢宇</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<article>
+  <h1>用 faster-whisper + RTX 4060 把视频转写提速 10 倍</h1>
+  <div class="meta">2026-07 · 本地推理 · faster-whisper / ffmpeg / CUDA</div>
+
+  <h2>为什么不直接用云端 ASR</h2>
+  <p>做知识库摄取时，我需要把大量抖音 / B站视频转成文字。一开始用云端 ASR（如 BibiGPT），但很快撞墙：调用额度有限，批量处理长视频会反复耗尽；高峰期还经常返回 500。对一个想「全自动、零干预」的摄取管道来说，云端依赖是不可接受的单点故障。</p>
+  <p>解法很直接：把转写搬到本地 GPU 上跑。代价是一次性环境部署，收益是<strong>无限额度 + 零延迟瓶颈 + 音视频不出本机</strong>。</p>
+
+  <h2>方案：faster-whisper + ffmpeg + CUDA</h2>
+  <p>核心两步走：先用 <code>ffmpeg</code> 把任意音视频抽成 16k 单声道 wav（模型输入格式），再用 <code>faster-whisper</code> 在 GPU 上做 CTC 解码。关键代码（来自 <a href="https://github.com/koujiaohan/local-gpu-transcribe">local-gpu-transcribe</a>）：</p>
+  <pre><code>def extract_audio(video_path, out_wav):
+    cmd = ["ffmpeg", "-y", "-i", video_path,
+           "-vn", "-ac", "1", "-ar", "16000", out_wav]
+    subprocess.run(cmd, check=True)
+    return out_wav
+
+def transcribe(wav_path, model_size="large-v3", device="auto"):
+    # device="auto" 优先 cuda，没有 N 卡则退回 cpu
+    model = WhisperModel(model_size, device=device, compute_type="float16")
+    segments, info = model.transcribe(wav_path, language="zh", beam_size=5)
+    return "\n".join(f"[{s.start:.1f}-{s.end:.1f}] {s.text}" for s in segments)</code></pre>
+
+  <h2>实测：约 10 倍提速</h2>
+  <p>同一段约 40 分钟音频：</p>
+  <ul>
+    <li>纯 CPU 方案：约 <strong>49 分钟</strong></li>
+    <li>RTX 4060 (CUDA) 方案：约 <strong>5 分钟</strong></li>
+  </ul>
+  <p>提速来自两块：一是 GPU 并行解码，二是 <code>faster-whisper</code> 的 CTranslate2 推理后端比原版 Whisper 快得多。<code>large-v3</code> 模型质量已接近云端商用 ASR，日常摄取完全够用。</p>
+
+  <h2>踩过的坑</h2>
+  <p><strong>1. ffmpeg 必须在 PATH 里。</strong> 子进程调用 <code>ffmpeg</code> 时若找不到会直接抛「未找到 ffmpeg」。Windows 下从 gyan.dev 下 essentials 版，把 <code>bin</code> 加进 PATH，且<strong>重启后端进程</strong>才会生效（已在跑的进程不会自动读到新 PATH）。</p>
+  <p><strong>2. 必须装 CUDA 版 PyTorch。</strong> 默认 <code>pip install torch</code> 是 CPU 版，跑起来只走 CPU。要用 GPU 得：</p>
+  <pre><code>pip install torch --index-url https://download.pytorch.org/whl/cu124</code></pre>
+  <p><strong>3. 模型首次需下载缓存。</strong> <code>large-v3</code> 约 1.5GB，首次运行自动拉取并缓存在本地，之后不再联网。</p>
+
+  <h2>价值</h2>
+  <p>这条管线让我把「视频 → 文字稿」完全本地化，成为知识库自动摄取的可靠底座——也是我简历里「本地 GPU 推理优化」这条技能的真实出处。</p>
+
+  <a class="back" href="../index.html">← 返回首页</a>
+</article>
+</body>
+</html>
