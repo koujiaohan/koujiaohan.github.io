@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>多窗口并发写 vault 的根治 · 邢宇</title>
+<meta name="description" content="多个 agent 窗口共享同一个 Obsidian vault 的 git 仓库时，各自提交会抢 HEAD 把彼此 commit 挤成悬空。用「写入队列 + 物理单写者」彻底根治。">
+<meta property="og:title" content="多窗口并发写 vault 的根治：队列 + 单写者">
+<meta property="og:description" content="多 agent 窗口抢 HEAD 互相挤掉 commit，用写入队列 + 物理单写者彻底根治。">
+<meta property="og:type" content="article">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<article>
+  <h1>多窗口并发写 vault 的根治：队列 + 单写者</h1>
+  <div class="meta">2026-07 · 多 Agent · 协作 / 并发</div>
+
+  <h2>一个不显眼但会咬人的坑</h2>
+  <p>我的第二大脑是 Obsidian vault，它本身就是一个 git 仓库。当我同时开着 BRAIN 窗口、WB 窗口、还有自媒体 / 审核 agent 时，它们都要往同一个 vault 里写笔记。问题是：<strong>git 仓库只允许一个写者安全推进 HEAD</strong>。两个进程几乎同时 <code>git commit</code>，后提交者基于旧 HEAD 推进，就把前者的 commit 挤成了悬空对象——你刚写进去的笔记，下一秒没了。</p>
+  <p>这不是偶发 bug，是并发写同一 git 仓库的<strong>必然冲突</strong>。笔记越写越多，丢得越频繁，直到某天发现一篇重要的复盘凭空消失。</p>
+
+  <figure class="figure">
+    <svg viewBox="0 0 680 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="两个窗口并发提交抢 HEAD 导致 commit 丢失">
+      <defs>
+        <marker id="arr2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+          <path d="M0,0 L8,3 L0,6 Z" fill="#57606a"/>
+        </marker>
+      </defs>
+      <rect x="20" y="30" width="150" height="60" rx="10" fill="#eef2ff" stroke="#2563eb" stroke-width="2"/>
+      <text x="95" y="58" text-anchor="middle" font-size="13" font-weight="600" fill="#1f2328">窗口 A</text>
+      <text x="95" y="76" text-anchor="middle" font-size="11" fill="#57606a">commit @HEAD₁</text>
+      <rect x="20" y="140" width="150" height="60" rx="10" fill="#eef2ff" stroke="#2563eb" stroke-width="2"/>
+      <text x="95" y="168" text-anchor="middle" font-size="13" font-weight="600" fill="#1f2328">窗口 B</text>
+      <text x="95" y="186" text-anchor="middle" font-size="11" fill="#57606a">commit @HEAD₁</text>
+      <text x="340" y="20" text-anchor="middle" font-size="12" fill="#c2410c">都基于同一旧 HEAD 提交</text>
+      <line x1="170" y1="60" x2="360" y2="60" stroke="#57606a" stroke-width="1.6" marker-end="url(#arr2)"/>
+      <line x1="170" y1="170" x2="360" y2="170" stroke="#57606a" stroke-width="1.6" marker-end="url(#arr2)"/>
+      <rect x="360" y="30" width="160" height="60" rx="10" fill="#fff" stroke="#e5e7eb" stroke-width="2"/>
+      <text x="440" y="58" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2328">git 仓库</text>
+      <text x="440" y="76" text-anchor="middle" font-size="11" fill="#57606a">HEAD→A，B 悬空💥</text>
+      <rect x="360" y="140" width="160" height="60" rx="10" fill="#fff" stroke="#e5e7eb" stroke-width="2"/>
+      <text x="440" y="168" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2328">git 仓库</text>
+      <text x="440" y="186" text-anchor="middle" font-size="11" fill="#57606a">HEAD→B，A 悬空💥</text>
+      <text x="580" y="95" text-anchor="middle" font-size="12" fill="#57606a">谁后提</text>
+      <text x="580" y="113" text-anchor="middle" font-size="12" fill="#57606a">谁删谁</text>
+    </svg>
+    <figcaption>两个窗口基于同一旧 HEAD 提交，后提交者把前者的 commit 变成悬空对象。</figcaption>
+  </figure>
+
+  <h2>核心心法：物理单写者</h2>
+  <p>解法一句话：<strong>整个系统里，只有一个进程能碰 vault 的文件和 git</strong>。其它 agent 不直接写文件，只把「写请求」丢进一个普通目录（纯 JSON，无锁竞争），由唯一写者串行消费、写文件、<code>commit + 重建索引</code>。</p>
+  <p>为什么不让「常驻 daemon」独立跑、别的窗口也直接 commit？那样又回到<strong>双写者</strong>——daemon 提交时别的窗口也在提交，并发回潮。必须保证物理上只有一个进程动 git。</p>
+
+  <h2>架构：队列 + 单写者</h2>
+  <pre><code>[ BRAIN ] [ 自媒体 agent ] [ 审核 agent ] …其它窗口
+   │         只投 JSON 写请求（不碰文件/git）
+   ▼
+vault_write_queue/   ← 普通目录，纯 JSON
+   │  串行消费（一次一个）
+   ▼
+vault_inbox_daemon   ← 唯一写者：写文件 + commit + 重建索引
+   ▼
+Obsidian vault (git)</code></pre>
+
+  <h2>接入方怎么用</h2>
+  <p>任何 agent 想写 vault，把请求投进队列即可，不必自己碰 git：</p>
+  <pre><code># 方式 A：直接调命令（推荐）
+python vault_inbox_daemon.py --enqueue \
+  --target "20-项目/WorldQuant-BRAIN/xxx.md" \
+  --action write --content "..." \
+  --source 抖音自媒体 --msg "抖音自媒体: 写XXX"
+
+# 投完让唯一写者入库
+python vault_inbox_daemon.py --once</code></pre>
+  <p>或方式 B：丢一个 JSON 到 <code>vault_write_queue/req-xxx.json</code>（字段 <code>target/action/content/source/commit_msg</code>），同样用 <code>--once</code> flush。WB 侧入库入口每次入库会自动消费队列，所以别的窗口投完调一次 <code>--once</code> 就消化掉了。</p>
+
+  <h2>红线（代码硬实现）</h2>
+  <ul>
+    <li>不碰 <code>20-方法论/全局规则.md</code>（非 wb 来源拒绝）</li>
+    <li>不支持 <code>delete</code>（防误删真文件）</li>
+    <li>路径越界 → REJECT</li>
+    <li>完整字段表见 <code>VAULT_WRITE_QUEUE_API.md</code></li>
+  </ul>
+
+  <h2>诚实边界</h2>
+  <p>WB 窗口关闭时队列会堆积，但<strong>不丢不冲突</strong>，下轮入库自动消费。这层机制只解决「并发写冲突」，不解决「写的内容对不对」——内容质量仍由各 agent 自己的门禁负责。和本仓库 <a href="https://github.com/koujiaohan/ai-agent-orchestrator">ai-agent-orchestrator</a> 的 Orchestrator 是同一类思想：<strong>把「谁能动共享状态」收敛成唯一一个进程</strong>。</p>
+
+  <blockquote><strong>一句话价值：</strong>多 agent 协作最容易翻车的不是模型不够聪明，而是共享状态被并发写坏。队列 + 单写者，是把「协作」从 demo 变成可长期跑的生产系统的关键一招。</blockquote>
+
+  <a class="back" href="../index.html">← 返回首页</a>
+</article>
+</body>
+</html>
