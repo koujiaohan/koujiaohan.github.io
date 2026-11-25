@@ -30,6 +30,7 @@
   <div class="breadcrumb"><a href="../index.html">首页</a> / 项目笔记 / 数据工程</div>
   <h1>220 条视频自动进知识库：一条本地 GPU 摄取流水线</h1>
   <div class="meta"><span>2026-07 · 至今</span><span>Playwright / ffmpeg / faster-whisper</span><span>约 8 分钟</span></div>
+  <img class="article-hero reveal" src="../assets/img/robot-reading.webp" alt="local-gpu-transcribe 配图" loading="lazy">
 
   <p class="lead">知识库最难的不是「存」，是「持续地存对」。我给自己定了一条无人值守的链路：看到一条值得记的视频，丢进去，剩下的抓取、抽音、转写、纠错、落盘全部自动跑完。跑到今天是 <strong>220 条视频、1119 篇 Markdown</strong>，日更不用我管。</p>
 
@@ -115,6 +116,25 @@ window.addEventListener('scroll',function(){
   var h=document.documentElement.scrollHeight-window.innerHeight;
   document.getElementById('progress').style.width=(h>0?window.scrollY/h*100:0)+'%';
 },{passive:true});
+
+// 文章页：滚动进场 + 目录高亮
+var revObs=new IntersectionObserver(function(es){
+  es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');revObs.unobserve(e.target)}});
+},{threshold:.05,rootMargin:'0px 0px -30px 0px'});
+document.querySelectorAll('.article h2,.metrics,.code,.callout,.figure,.article-figure,.table-wrap').forEach(function(el){el.classList.add('reveal');revObs.observe(el)});
+var tocLinks=[].slice.call(document.querySelectorAll('.toc a'));
+if(tocLinks.length){
+  var heads=[].slice.call(document.querySelectorAll('.article h2[id]'));
+  var headObs=new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(e.isIntersecting){
+        var id=e.target.id;
+        tocLinks.forEach(function(a){a.classList.toggle('active',a.getAttribute('href')==='#'+id)});
+      }
+    });
+  },{rootMargin:'-80px 0px -70% 0px'});
+  heads.forEach(function(h){headObs.observe(h)});
+}
 </script>
 </body>
 </html>

@@ -260,8 +260,79 @@ blockquote{margin:24px 0;padding:16px 20px;background:var(--surface);border:1px 
   .article-wrap{padding-top:28px}
   .article h1{font-size:28px}
 }
+/* ==========================================================================
+   图片 + 动效层
+   ========================================================================== */
+/* 首页卡片缩略图 */
+.card-thumb{
+  width:100%;height:140px;object-fit:contain;border-radius:10px;margin-bottom:14px;
+  background:var(--surface-2);border:1px solid var(--border);display:block;padding:6px;
+  transition:transform .4s cubic-bezier(.2,.7,.2,1),filter .3s;
+}
+.card:hover .card-thumb{transform:scale(1.02);filter:saturate(1.15)}
+
+/* hero 装饰像素小鸟（GIF 自带动画 + CSS 漂浮） */
+.hero-buddy{
+  position:absolute;right:38px;top:56px;width:104px;height:auto;pointer-events:none;
+  image-rendering:pixelated;opacity:.95;animation:buddy-float 6s ease-in-out infinite;
+  filter:drop-shadow(0 8px 14px rgba(15,23,42,.10));
+}
+@keyframes buddy-float{
+  0%,100%{transform:translateY(0) rotate(-3deg)}
+  50%{transform:translateY(-14px) rotate(4deg)}
+}
+.hero{position:relative}
+@media(max-width:900px){.hero-buddy{width:72px;right:14px;top:24px;opacity:.7}}
+@media(prefers-reduced-motion:reduce){.hero-buddy{animation:none}}
+
+/* 文章页头图 */
+.article-hero{
+  width:100%;max-height:300px;object-fit:cover;border-radius:14px;border:1px solid var(--border);
+  margin:8px 0 30px;background:var(--surface-2);
+}
+/* 文章内嵌插图（视频帧等） */
+.article-figure{margin:26px 0;text-align:center}
+.article-figure img{max-width:100%;border-radius:12px;border:1px solid var(--border);box-shadow:var(--shadow-md)}
+.article-figure figcaption{color:var(--text-3);font-size:12px;margin-top:10px}
+
+/* ---------------------- 进场动画（IntersectionObserver） ---------------------- */
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+/* hero 元素依次淡入 */
+.hero-kicker,.hero-title,.hero-desc,.hero-actions,.hero-stats{animation:rise-in .7s both}
+.hero-kicker{animation-delay:.05s}
+.hero-title{animation-delay:.15s}
+.hero-desc{animation-delay:.28s}
+.hero-actions{animation-delay:.4s}
+.hero-stats{animation-delay:.52s}
+@keyframes rise-in{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){
+  .reveal,.hero-kicker,.hero-title,.hero-desc,.hero-actions,.hero-stats{animation:none!important;opacity:1!important;transform:none!important}
+}
+
+/* 主题按钮旋转微交互 */
+.nav-icon{transition:transform .35s ease,border-color .15s,color .15s}
+.nav-icon:hover{transform:rotate(90deg)}
+
+/* 统计数字滚动 */
+.stat-num{font-variant-numeric:tabular-nums}
+
+/* 选项卡 hover 时的光晕跟随（JS 设置 --mx/--my） */
+.card{--mx:50%;--my:50%}
+.card::before{
+  content:"";position:absolute;inset:0;border-radius:var(--radius);pointer-events:none;z-index:1;
+  background:radial-gradient(320px circle at var(--mx) var(--my),color-mix(in srgb,var(--brand) 10%,transparent),transparent 70%);
+  opacity:0;transition:opacity .25s;
+}
+.card:hover::before{opacity:1}
+.card>*{position:relative;z-index:2}
+
+/* 目录当前章节高亮过渡 */
+.toc a{transition:color .2s,border-color .2s,background .2s}
+
 @media print{
-  .site-nav,.progress,.toc,.filters,.hero-actions,.footer{display:none!important}
+  .site-nav,.progress,.toc,.filters,.hero-actions,.footer,.hero-buddy{display:none!important}
   .article-wrap{display:block;max-width:none}
   body{background:#fff}
+  .reveal{opacity:1!important;transform:none!important}
 }

@@ -30,6 +30,7 @@
   <div class="breadcrumb"><a href="../index.html">首页</a> / 项目笔记</div>
   <h1>智能搬运小车：把「偶发」变成可复现的波形证据</h1>
   <div class="meta"><span>2026-11 · 嵌入式 / 硬件 · 机械—电路—固件全链路</span><span>约 7 分钟</span></div>
+  <img class="article-hero reveal" src="../assets/img/robot-embedded.webp" alt="smart-car 配图" loading="lazy">
 
   <p class="lead">这个项目是我独立从头走到尾的一台矿运分拣入仓小车：4 路红外循迹 + TCS3200 颜色识别 + L298N 双电机差速，7.4V（2×18650）供电，没有舵机，靠车头推杆把色块推入仓位。听起来不复杂，但真正花时间的不是把它跑起来，而是把那些「时好时坏」的问题变成能拿示波器指给人看的确定证据。</p>
   <div class="metrics">
@@ -127,6 +128,25 @@ window.addEventListener('scroll',function(){
   var h=document.documentElement.scrollHeight-window.innerHeight;
   document.getElementById('progress').style.width=(h>0?window.scrollY/h*100:0)+'%';
 },{passive:true});
+
+// 文章页：滚动进场 + 目录高亮
+var revObs=new IntersectionObserver(function(es){
+  es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');revObs.unobserve(e.target)}});
+},{threshold:.05,rootMargin:'0px 0px -30px 0px'});
+document.querySelectorAll('.article h2,.metrics,.code,.callout,.figure,.article-figure,.table-wrap').forEach(function(el){el.classList.add('reveal');revObs.observe(el)});
+var tocLinks=[].slice.call(document.querySelectorAll('.toc a'));
+if(tocLinks.length){
+  var heads=[].slice.call(document.querySelectorAll('.article h2[id]'));
+  var headObs=new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(e.isIntersecting){
+        var id=e.target.id;
+        tocLinks.forEach(function(a){a.classList.toggle('active',a.getAttribute('href')==='#'+id)});
+      }
+    });
+  },{rootMargin:'-80px 0px -70% 0px'});
+  heads.forEach(function(h){headObs.observe(h)});
+}
 </script>
 </body>
 </html>

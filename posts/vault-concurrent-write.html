@@ -30,6 +30,7 @@
   <div class="breadcrumb"><a href="../index.html">首页</a> / 项目笔记</div>
   <h1>多窗口并发写 vault 的根治：队列 + 单写者</h1>
   <div class="meta"><span>2026-07 · 多 Agent · 协作 / 并发</span><span>约 7 分钟</span></div>
+  <img class="article-hero reveal" src="../assets/img/robot-clipboard.webp" alt="vault-concurrent-write 配图" loading="lazy">
 
   <h2 id="s1"><span class="num">01</span>一个不显眼但会咬人的坑</h2>
   <p class="lead">我的第二大脑是 Obsidian vault，它本身就是一个 git 仓库。当我同时开着 BRAIN 窗口、WB 窗口、还有自媒体 / 审核 agent 时，它们都要往同一个 vault 里写笔记。问题是：<strong>git 仓库只允许一个写者安全推进 HEAD</strong>。两个进程几乎同时 <code>git commit</code>，后提交者基于旧 HEAD 推进，就把前者的 commit 挤成了悬空对象——你刚写进去的笔记，下一秒没了。</p>
@@ -147,6 +148,25 @@ window.addEventListener('scroll',function(){
   var h=document.documentElement.scrollHeight-window.innerHeight;
   document.getElementById('progress').style.width=(h>0?window.scrollY/h*100:0)+'%';
 },{passive:true});
+
+// 文章页：滚动进场 + 目录高亮
+var revObs=new IntersectionObserver(function(es){
+  es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');revObs.unobserve(e.target)}});
+},{threshold:.05,rootMargin:'0px 0px -30px 0px'});
+document.querySelectorAll('.article h2,.metrics,.code,.callout,.figure,.article-figure,.table-wrap').forEach(function(el){el.classList.add('reveal');revObs.observe(el)});
+var tocLinks=[].slice.call(document.querySelectorAll('.toc a'));
+if(tocLinks.length){
+  var heads=[].slice.call(document.querySelectorAll('.article h2[id]'));
+  var headObs=new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(e.isIntersecting){
+        var id=e.target.id;
+        tocLinks.forEach(function(a){a.classList.toggle('active',a.getAttribute('href')==='#'+id)});
+      }
+    });
+  },{rootMargin:'-80px 0px -70% 0px'});
+  heads.forEach(function(h){headObs.observe(h)});
+}
 </script>
 </body>
 </html>

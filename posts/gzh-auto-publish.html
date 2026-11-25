@@ -30,6 +30,7 @@
   <div class="breadcrumb"><a href="../index.html">首页</a> / 项目笔记</div>
   <h1>公众号自动发布：把稿子送到草稿箱，最后一步留给人</h1>
   <div class="meta"><span>2026-11 · 内容自动化 · 工作流 / 人工闸门</span><span>约 7 分钟</span></div>
+  <img class="article-hero reveal" src="../assets/img/robot-writing.webp" alt="gzh-auto-publish 配图" loading="lazy">
 
   <p class="lead">公众号和知乎看起来都是「发文章」，但自动化程度完全不同：公众号有官方 API，能把草稿直接推进草稿箱；知乎个人号不开放发布 API，agent 只能当「内容总编」把三件套（标题/正文/封面）交给人复制。这个差异决定了两条流水线该在哪一步停下来。</p>
   <div class="metrics">
@@ -136,6 +137,25 @@ window.addEventListener('scroll',function(){
   var h=document.documentElement.scrollHeight-window.innerHeight;
   document.getElementById('progress').style.width=(h>0?window.scrollY/h*100:0)+'%';
 },{passive:true});
+
+// 文章页：滚动进场 + 目录高亮
+var revObs=new IntersectionObserver(function(es){
+  es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');revObs.unobserve(e.target)}});
+},{threshold:.05,rootMargin:'0px 0px -30px 0px'});
+document.querySelectorAll('.article h2,.metrics,.code,.callout,.figure,.article-figure,.table-wrap').forEach(function(el){el.classList.add('reveal');revObs.observe(el)});
+var tocLinks=[].slice.call(document.querySelectorAll('.toc a'));
+if(tocLinks.length){
+  var heads=[].slice.call(document.querySelectorAll('.article h2[id]'));
+  var headObs=new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(e.isIntersecting){
+        var id=e.target.id;
+        tocLinks.forEach(function(a){a.classList.toggle('active',a.getAttribute('href')==='#'+id)});
+      }
+    });
+  },{rootMargin:'-80px 0px -70% 0px'});
+  heads.forEach(function(h){headObs.observe(h)});
+}
 </script>
 </body>
 </html>

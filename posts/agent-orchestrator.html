@@ -30,6 +30,7 @@
   <div class="breadcrumb"><a href="../index.html">首页</a> / 项目笔记</div>
   <h1>一人公司型 agent 团队：主 agent 怎么编排子 agent</h1>
   <div class="meta"><span>2026-07 · 多 Agent · 编排 / 协作</span><span>约 7 分钟</span></div>
+  <img class="article-hero reveal" src="../assets/img/robot-multiagent.webp" alt="agent-orchestrator 配图" loading="lazy">
 
   <h2 id="s1"><span class="num">01</span>多 agent 的核心不是「更聪明」，是「会分工」</h2>
   <p class="lead">很多人以为 agent 系统的难点是让单个 agent 更聪明。实际落地后你会发现：真正难的是<strong>让多个 agent 各管一摊、互相接力</strong>。一个「主 agent」负责把任务拆开、派发、汇总，若干「子 agent」各司其职，这比一个巨型 prompt 稳定得多。</p>
@@ -159,6 +160,25 @@ window.addEventListener('scroll',function(){
   var h=document.documentElement.scrollHeight-window.innerHeight;
   document.getElementById('progress').style.width=(h>0?window.scrollY/h*100:0)+'%';
 },{passive:true});
+
+// 文章页：滚动进场 + 目录高亮
+var revObs=new IntersectionObserver(function(es){
+  es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');revObs.unobserve(e.target)}});
+},{threshold:.05,rootMargin:'0px 0px -30px 0px'});
+document.querySelectorAll('.article h2,.metrics,.code,.callout,.figure,.article-figure,.table-wrap').forEach(function(el){el.classList.add('reveal');revObs.observe(el)});
+var tocLinks=[].slice.call(document.querySelectorAll('.toc a'));
+if(tocLinks.length){
+  var heads=[].slice.call(document.querySelectorAll('.article h2[id]'));
+  var headObs=new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(e.isIntersecting){
+        var id=e.target.id;
+        tocLinks.forEach(function(a){a.classList.toggle('active',a.getAttribute('href')==='#'+id)});
+      }
+    });
+  },{rootMargin:'-80px 0px -70% 0px'});
+  heads.forEach(function(h){headObs.observe(h)});
+}
 </script>
 </body>
 </html>
