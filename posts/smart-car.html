@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>智能搬运小车 · 邢宇</title>
+<meta name="description" content="一个人走完机械—电路—固件全链路的搬运小车：从示波器抓到的地弹，到 60+ 组颜色采样定阈值，再到 5ms 定拍主循环。">
+<meta property="og:title" content="智能搬运小车：把偶发故障变成可复现的波形证据">
+<meta property="og:description" content="机械、电路、固件全链路独立完成的实战复盘：先测出地弹才改板，用真实采样数据定判据。">
+<meta property="og:type" content="article">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<article>
+  <h1>智能搬运小车：把「偶发」变成可复现的波形证据</h1>
+  <div class="meta">2026-11 · 嵌入式 / 硬件 · 机械—电路—固件全链路</div>
+
+  <p>这个项目是我独立从头走到尾的一台矿运分拣入仓小车：4 路红外循迹 + TCS3200 颜色识别 + L298N 双电机差速，7.4V（2×18650）供电，没有舵机，靠车头推杆把色块推入仓位。听起来不复杂，但真正花时间的不是把它跑起来，而是把那些「时好时坏」的问题变成能拿示波器指给人看的确定证据。</p>
+
+  <h2>先怀疑软件滤波，结果是硬件地弹</h2>
+  <p>颜色传感器 TCS3200 的频率读数一开始抖动到 30%，我的第一反应是软件滤波不够——加窗、加中值、加平均，调了一轮还是飘。后来接上示波器测 5V 纹波，才发现问题根本不在代码：电机启动瞬间 5V 纹波冲到 120mV（空载只有 40mV），是电机大电流回路和传感器共地造成的地弹。</p>
+
+  <figure class="figure">
+    <svg viewBox="0 0 680 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="从现象到证据的定位流程">
+      <defs>
+        <marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+          <path d="M0,0 L8,3 L0,6 Z" fill="#57606a"/>
+        </marker>
+      </defs>
+      <rect x="20" y="80" width="140" height="62" rx="9" fill="#fff" stroke="#e5e7eb" stroke-width="2"/>
+      <text x="90" y="106" text-anchor="middle" font-size="13" font-weight="700" fill="#1f2328">现象</text>
+      <text x="90" y="126" text-anchor="middle" font-size="11" fill="#57606a">颜色读数抖 30%</text>
+      <line x1="160" y1="111" x2="215" y2="111" stroke="#57606a" marker-end="url(#a)"/>
+      <rect x="218" y="80" width="140" height="62" rx="9" fill="#fff" stroke="#e5e7eb" stroke-width="2"/>
+      <text x="288" y="106" text-anchor="middle" font-size="13" font-weight="700" fill="#1f2328">第一直觉（错）</text>
+      <text x="288" y="126" text-anchor="middle" font-size="11" fill="#57606a">加软件滤波</text>
+      <line x1="358" y1="111" x2="413" y2="111" stroke="#57606a" marker-end="url(#a)"/>
+      <rect x="416" y="80" width="150" height="62" rx="9" fill="#eef2ff" stroke="#2563eb" stroke-width="2"/>
+      <text x="491" y="106" text-anchor="middle" font-size="13" font-weight="700" fill="#1f2328">示波器实测</text>
+      <text x="491" y="126" text-anchor="middle" font-size="11" fill="#57606a">电机启动 120mV 纹波</text>
+      <line x1="566" y1="111" x2="600" y2="111" stroke="#57606a" marker-end="url(#a)"/>
+      <rect x="602" y="80" width="62" height="62" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+      <text x="633" y="111" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46">改板</text>
+      <text x="340" y="188" text-anchor="middle" font-size="12" fill="#57606a">结论：电机大电流回路沿板边加宽至 1.5mm、地线单点汇接 → 抖动压到 5% 以内</text>
+    </svg>
+    <figcaption>定位顺序：现象 → 直觉 → 实测 → 改板。顺序反过来，就会在软件里白调很久。</figcaption>
+  </figure>
+
+  <p>于是重画了 90×100mm 双面 PCB：电机大电流回路沿板边加宽到 1.5mm，地线单点汇接。改板后传感器抖动从 30% 压到 5% 以内。这件事给我的教训很直接——<strong>先测量，再动手</strong>，软件滤波解决不了供电问题。</p>
+
+  <h2>颜色判据：为什么单阈值一定会错</h2>
+  <p>要区分红/黄/蓝/白/黑/空位六类，我采了 60+ 组原始 RGBW 数据，统计每个通道的占比分布，再取两轮数据的并集定阈值（而不是只用新数据），避免换场地、换时段光照后判据整体失效。</p>
+  <p>关键的一步是把判据从「绝对读数」换成「无量纲量」：RGB 归一化占比先定色系，再用 W/R 比值配合绝对光强区分白/黑/空位。起因是黑块和空位的绝对光强差了整整一个数量级——用单个阈值，必然错其中一类。采样侧还做了质量把关：5 次采样去极值取中值，两次判定冲突就重采（最多 3 次），仍不可信则沿用最近有效值，并把原始 RGBW 写进 EEPROM，赛后离线定位「偶发误判」，而不是靠感觉改阈值。</p>
+
+  <h2>固件：5ms 定拍，不用中断和长延时</h2>
+  <p>整个控制跑在一个 5ms 定拍主循环上，不用中断、不用长延时。差速用增量式 PD（KP 2.6 / KD 0.3，差速限幅 35），叠加 3 拍中值滤波与斜率限幅，抑制四路开关量量化台阶带来的蛇形。丢线不再「掉线即报废」：250ms 判丢后差速按 0.96 逐拍衰减，再双向扫线重新找回路线，把一次失误变成可继续行驶。</p>
+  <pre><code>// 5ms 定拍主循环的骨架（示意）
+while (1) {
+  if (tick_5ms()) {
+    read_sensors();        // 4 路红外 + 颜色
+    filter_median3();      // 3 拍中值
+    e = line_error();      // 循迹偏差
+    u = pd_incremental(e); // 增量式 PD
+    set_motor(u);          // 差速输出
+    check_recover();       // 丢线自恢复
+  }
+}</code></pre>
+  <p>回程停车也从固定延时改成「连续三拍检测到三路以上黑线即电刹」+ 17.7s 超时兜底，消除了电池电压下降造成的停车位置漂移。基准速度跑了 5 轮整定（83→100→150→120→110）最后定在 100（约 50mm/s）：单块搬运比 83 缩短约 40%，同时内侧轮不落入 PWM 低于 80 的启动死区。130+ 次改动全部留档，还搭了个数字孪生仿真跑 120 场作基线。</p>
+
+  <h2>调试闭环：把「右轮不对劲」定位到两个具体缺陷</h2>
+  <p>示波器测 5V 纹波、万用表验双路电压、红外逐路用白纸和黑胶带标定——这套组合最后定位出两个硬件缺陷：右轮转向相反（对调 IN3/IN4）和某路探头低了 1.5mm（垫 0.5mm）。这些都不是「调调参数」能解决的，只有把测量做在前面才看得见。</p>
+
+  <blockquote><strong>一句话价值：</strong>这台小车真正练出来的不是「让车跑起来」，而是工程习惯——遇到偶发问题先想「怎么让它可复现、可测量」，而不是先改代码碰运气。这也是我把「跑通了」变成「可核验」这条原则的起点。</blockquote>
+
+  <a class="back" href="../index.html">← 返回首页</a>
+</article>
+</body>
+</html>

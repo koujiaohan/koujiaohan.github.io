@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>公众号自动发布工作流 · 邢宇</title>
+<meta name="description" content="公众号有官方 API，agent 能把稿子一路送到草稿箱，但群发必须人工点——拆解这条「自动到草稿箱、人工把关群发」的交付流水线。">
+<meta property="og:title" content="公众号自动发布：把稿子送到草稿箱，最后一步留给人">
+<meta property="og:description" content="写稿 → 去味质检 → dry-run 双关卡 → 发草稿箱 → 人工群发。自动化边界画在哪里，比自动化本身更重要。">
+<meta property="og:type" content="article">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<article>
+  <h1>公众号自动发布：把稿子送到草稿箱，最后一步留给人</h1>
+  <div class="meta">2026-11 · 内容自动化 · 工作流 / 人工闸门</div>
+
+  <p>公众号和知乎看起来都是「发文章」，但自动化程度完全不同：公众号有官方 API，能把草稿直接推进草稿箱；知乎个人号不开放发布 API，agent 只能当「内容总编」把三件套（标题/正文/封面）交给人复制。这个差异决定了两条流水线该在哪一步停下来。</p>
+
+  <h2>核心边界：agent 发草稿箱，人点群发</h2>
+  <p>我把公众号这条流程定成五个标准动作，边界卡死在第四步和第五步之间：</p>
+  <table>
+    <thead><tr><th>步骤</th><th>谁做</th><th>做什么</th></tr></thead>
+    <tbody>
+      <tr><td>1 写稿</td><td>agent</td><td>从真实素材库挖事件，按自嘲调性写，不杜撰数字</td></tr>
+      <tr><td>2 去味质检</td><td>agent</td><td>过 humanizer + 排版规范，克制破折号/粗体/三段式</td></tr>
+      <tr><td>3 dry-run 校验</td><td>agent</td><td>跑双关卡，ERROR 清零才允许进入下一步</td></tr>
+      <tr><td>4 发草稿箱</td><td>agent</td><td>走微信官方 API，真发到草稿箱（不是模拟登录）</td></tr>
+      <tr><td><strong>5 群发</strong></td><td class="win"><strong>人</strong></td><td class="win"><strong>后台人工点，agent 绝不代点</strong></td></tr>
+    </tbody>
+  </table>
+  <p>为什么第五步必须留给人？群发是不可逆的对外动作——发出去就收不回，而且一次面向全部订阅者。这类「花销 / 群发 / 删库 / 改手写文档」的动作，我一律设成人工闸门，不是不信任自动化，而是<strong>后果不可逆的地方就该有个人拍板</strong>。</p>
+
+  <h2>dry-run 双关卡：ERROR 清零才准发</h2>
+  <p>真正让这条流程可靠的，是第三步的 dry-run。它不真的发，只生成润色后的 HTML 并跑两道关卡检查：标点规范、禁用表述、结构问题等等。硬性规则是 <code>ERROR</code> 必须清零，才允许用 <code>--apply</code> 真发草稿箱。半角标点这类小问题单独降级处理，不阻塞主流程。</p>
+  <pre><code># 只生成 + 校验，不真发
+python gzh_publish.py "文章.md" --dry-run
+
+# 双关卡 ERROR 清零后，真发草稿箱
+python gzh_publish.py "文章.md" --apply
+
+# 自定义封面
+python gzh_publish.py "文章.md" --apply --cover "封面.png"</code></pre>
+  <p>这个「先 dry-run、再 apply」的模式，本质是把「不可逆操作」拆成「可预览 + 可确认」两步。它和我在求职流水线里用覆盖率校验 LLM、在小车项目里用示波器验证供电，是同一个原则的不同侧面：<strong>在真正生效之前，先拿一个可核验的中间态看一眼</strong>。</p>
+
+  <figure class="figure">
+    <svg viewBox="0 0 680 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="dry-run 到 apply 的两段式流程">
+      <defs>
+        <marker id="g" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+          <path d="M0,0 L8,3 L0,6 Z" fill="#57606a"/>
+        </marker>
+      </defs>
+      <g text-anchor="middle" font-size="11">
+        <rect x="20" y="55" width="120" height="56" rx="8" fill="#fff" stroke="#e5e7eb" stroke-width="2"/>
+        <text x="80" y="80" font-size="12" font-weight="700">写稿 + 去味</text><text x="80" y="98" fill="#57606a">真实素材</text>
+        <rect x="165" y="55" width="120" height="56" rx="8" fill="#eef2ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="225" y="80" font-size="12" font-weight="700">dry-run</text><text x="225" y="98" fill="#57606a">双关卡预览</text>
+        <rect x="310" y="55" width="120" height="56" rx="8" fill="#fff" stroke="#e5e7eb" stroke-width="2"/>
+        <text x="370" y="80" font-size="12" font-weight="700">ERROR 清零?</text><text x="370" y="98" fill="#57606a">人工可看中间态</text>
+        <rect x="455" y="55" width="120" height="56" rx="8" fill="#fff" stroke="#e5e7eb" stroke-width="2"/>
+        <text x="515" y="80" font-size="12" font-weight="700">--apply</text><text x="515" y="98" fill="#57606a">发草稿箱</text>
+        <rect x="585" y="55" width="75" height="56" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+        <text x="622" y="80" font-size="12" font-weight="700">人</text><text x="622" y="98" fill="#57606a">群发</text>
+      </g>
+      <g stroke="#57606a" stroke-width="1.5" marker-end="url(#g)">
+        <line x1="140" y1="83" x2="163" y2="83"/><line x1="285" y1="83" x2="308" y2="83"/>
+        <line x1="430" y1="83" x2="453" y2="83"/><line x1="575" y1="83" x2="583" y2="83"/>
+      </g>
+      <text x="340" y="142" text-anchor="middle" font-size="12" fill="#57606a">从「可预览」到「真生效」之间，永远留一个能喊停的口子</text>
+    </svg>
+    <figcaption>自动化的边界画在群发之前：不是做不到，是那一步不该由机器决定。</figcaption>
+  </figure>
+
+  <h2>写稿：真实 > 漂亮</h2>
+  <p>流程里还有一条我坚持的规矩：写稿必须从真实事件库取材，自嘲语气和口头禅（「好家伙」「当场笑出声」）照原样保留，数字不能杜撰。AI 写内容最大的风险不是写得差，而是写得像那么回事却是编的。所以「去味」这步去掉的是 AI 腔，不是去掉真人味。</p>
+
+  <blockquote><strong>一句话价值：</strong>这条流水线把「自动化到什么程度」这个问题回答得很具体——能自动的都自动，但凡不可逆、对外、花钱的动作，一律在最后一步停下来交给人。边界画对了，自动化才敢放心用。</blockquote>
+
+  <a class="back" href="../index.html">← 返回首页</a>
+</article>
+</body>
+</html>
