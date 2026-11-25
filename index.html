@@ -6,7 +6,7 @@
 <title>邢宇 · 技术博客</title>
 <meta name="description" content="邢宇的技术博客：AI Agent、嵌入式实战、数据工程与自动化工作流。每一个项目都附可运行代码与真实数据。">
 <meta property="og:title" content="邢宇 · 技术博客">
-<meta property="og:description" content="把项目真正跑起来的实操笔记：智能小车、求职自动化、本地 GPU 转写、多 agent 编排、MCP 协作。">
+<meta property="og:description" content="邢宇的技术博客：AI Agent、嵌入式实战、数据工程与自动化工作流。每一个项目都附可运行代码与真实数据。">
 <meta property="og:type" content="website">
 <link rel="stylesheet" href="assets/style.css">
 <script>try{var t=localStorage.getItem('xy-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
@@ -14,17 +14,16 @@
 <body>
 <nav class="site-nav">
   <div class="nav-inner">
-    <a class="brand" href="index.html"><span class="brand-mark">XY</span><span>邢宇的技术博客</span></a>
+    <a class="brand" href="index.html"><span class="brand-mark">XY</span><span>邢宇 · 技术博客</span></a>
     <div class="nav-links">
-      <a class="nav-link" href="#about">关于</a>
-      <a class="nav-link" href="#posts">文章</a>
+      <a class="nav-link" href="index.html#about">关于</a>
+      <a class="nav-link" href="index.html#posts">文章</a>
       <a class="nav-link" href="https://github.com/koujiaohan" target="_blank" rel="noopener">GitHub ↗</a>
       <button class="nav-icon" id="themeBtn" title="切换深浅主题" aria-label="切换深浅主题">◐</button>
     </div>
   </div>
 </nav>
 <div class="progress" id="progress"></div>
-
 <header class="hero">
   <img class="hero-buddy" src="assets/img/pip-fly.gif" alt="像素小鸟投递求职信" aria-hidden="true">
   <span class="hero-kicker"><span class="dot"></span>BUILD IN PUBLIC · 2026</span>
@@ -34,168 +33,117 @@
     <a class="btn btn-primary" href="#posts">浏览全部文章 →</a>
     <a class="btn btn-ghost" href="https://github.com/koujiaohan" target="_blank" rel="noopener">看配套代码 ↗</a>
   </div>
-  <div class="hero-stats">
-    <div class="stat"><span class="stat-num">8<span class="plus">+</span></span><span class="stat-label">实战项目笔记</span></div>
-    <div class="stat"><span class="stat-num">7</span><span class="stat-label">开源配套仓库</span></div>
-    <div class="stat"><span class="stat-num">1119</span><span class="stat-label">篇知识库笔记</span></div>
-    <div class="stat"><span class="stat-num">10<span class="plus">×</span></span><span class="stat-label">本地转写提速</span></div>
-  </div>
+  <div class="hero-stats"><div class="stat"><span class="stat-num" data-num="8">0<span class="plus">+</span></span><span class="stat-label">实战项目笔记</span></div><div class="stat"><span class="stat-num" data-num="7">0<span class="plus"></span></span><span class="stat-label">开源配套仓库</span></div><div class="stat"><span class="stat-num" data-num="1119">0<span class="plus"></span></span><span class="stat-label">篇知识库笔记</span></div><div class="stat"><span class="stat-num" data-num="10">0<span class="plus">×</span></span><span class="stat-label">本地转写提速</span></div></div>
 </header>
 
 <section class="section" id="about">
   <div class="section-head reveal"><h2>关于我</h2><span class="line"></span></div>
   <div class="about reveal">
     <p>本科在读，做的是<strong>嵌入式 + AI Agent 工程化</strong>这两条线的交叉：硬件侧能自己画板、写裸机、用示波器把「偶发」变成可复现的波形证据；软件侧把抓取、转写、打分、发布做成一条条无人值守的流水线。我关心的不是「能不能跑通」，而是<strong>怎么让结果可核验</strong>——所以这里的每篇文章都尽量给出真实数字和踩坑过程。</p>
-    <div class="stack">
-      <span class="chip">C / Python</span><span class="chip">STM32 / 裸机</span><span class="chip">faster-whisper</span>
-      <span class="chip">Playwright</span><span class="chip">多 Agent 编排</span><span class="chip">MCP</span>
-      <span class="chip">SQLite / Flask</span><span class="chip">Remotion</span>
-    </div>
+    <div class="stack"><span class="chip">C / Python</span><span class="chip">STM32 / 裸机</span><span class="chip">faster-whisper</span><span class="chip">Playwright</span><span class="chip">多 Agent 编排</span><span class="chip">MCP</span><span class="chip">SQLite / Flask</span><span class="chip">Remotion</span></div>
   </div>
 </section>
 
 <section class="section" id="posts">
-  <div class="section-head reveal"><h2>项目笔记</h2><span class="line"></span></div>
-  <div class="filters reveal" id="filters">
-    <button class="filter-btn active" data-filter="all">全部</button>
-    <button class="filter-btn" data-filter="ai">AI Agent</button>
-    <button class="filter-btn" data-filter="embed">嵌入式</button>
-    <button class="filter-btn" data-filter="data">数据工程</button>
-    <button class="filter-btn" data-filter="flow">自动化</button>
-  </div>
+  <div class="section-head reveal"><h2>项目笔记 <span class="section-count">10</span></h2><span class="line"></span></div>
+  <div class="filters reveal" id="filters"><button class="filter-btn active" data-filter="all">全部</button><button class="filter-btn" data-filter="ai">AI Agent</button><button class="filter-btn" data-filter="embed">嵌入式</button><button class="filter-btn" data-filter="data">数据工程</button><button class="filter-btn" data-filter="flow">自动化</button></div>
   <div class="grid" id="grid">
-    <a class="card reveal" href="posts/smart-car.html" data-cat="embed">
-      <img class="card-thumb" src="assets/img/p-smart-car.svg" alt="" loading="lazy">
-      <div class="card-top"><span class="tag">嵌入式</span><span class="card-no">NO.01</span></div>
-      <h3>智能搬运小车：把「偶发」变成可复现的波形证据</h3>
-      <p>机械—电路—固件全链路独立完成：先测出电机启动的地弹才改板，用 60+ 组采样定颜色判据，5ms 定拍主循环跑通整机。</p>
-      <div class="card-foot"><span class="date">2026-11 · 约 8 分钟</span><span class="card-arrow">→</span></div>
+    <a class="card reveal" href="posts/smart-car.html" data-cat="embed" style="--card-accent:#0891b2">
+      <div class="card-media"><img class="card-thumb" src="assets/img/p-smart-car.svg" alt="" loading="lazy"><span class="media-no">01</span></div>
+      <div class="card-body">
+        <div class="card-top"><span class="tag">嵌入式</span><span class="card-date">2026-11</span></div>
+        <h3>智能搬运小车：把「偶发」变成可复现的波形证据</h3>
+        <p>机械—电路—固件全链路独立完成：先测出电机启动的地弹才改板，用 60+ 组采样定颜色判据，5ms 定拍主循环跑通整机。</p>
+        <div class="card-foot"><span class="read">约 8 分钟</span><span class="card-arrow">→</span></div>
+      </div>
     </a>
-    <a class="card reveal" href="posts/job-autopilot.html" data-cat="data">
-      <img class="card-thumb" src="assets/img/p-job-autopilot.svg" alt="" loading="lazy">
-      <div class="card-top"><span class="tag">数据工程</span><span class="card-no">NO.02</span></div>
-      <h3>求职自动化工作流：把找工作做成一条可核验的流水线</h3>
-      <p>三源抓取 → 规则筛 → 双轨打分 → 入库 → 看板。用客观覆盖率戳穿 LLM 打分虚高（最大差 26 分），用去重压低调用成本。</p>
-      <div class="card-foot"><span class="date">2026-11 · 约 7 分钟</span><span class="card-arrow">→</span></div>
+    <a class="card reveal" href="posts/job-autopilot.html" data-cat="data" style="--card-accent:#4f46e5">
+      <div class="card-media"><img class="card-thumb" src="assets/img/p-job-autopilot.svg" alt="" loading="lazy"><span class="media-no">02</span></div>
+      <div class="card-body">
+        <div class="card-top"><span class="tag">数据工程</span><span class="card-date">2026-11</span></div>
+        <h3>求职自动化工作流：把找工作做成一条可核验的流水线</h3>
+        <p>三源抓取 → 规则筛 → 双轨打分 → 入库 → 看板。用客观覆盖率戳穿 LLM 打分虚高（最大差 26 分），用去重压低调用成本。</p>
+        <div class="card-foot"><span class="read">约 7 分钟</span><span class="card-arrow">→</span></div>
+      </div>
     </a>
-    <a class="card reveal" href="posts/gzh-auto-publish.html" data-cat="flow">
-      <img class="card-thumb" src="assets/img/p-gzh-publish.svg" alt="" loading="lazy">
-      <div class="card-top"><span class="tag">工作流</span><span class="card-no">NO.03</span></div>
-      <h3>公众号自动发布：把稿子送到草稿箱，最后一步留给人</h3>
-      <p>写稿 → 去味 → dry-run 双关卡 → 发草稿箱 → 人工群发。自动化边界画在哪里，比自动化本身更重要。</p>
-      <div class="card-foot"><span class="date">2026-11 · 约 7 分钟</span><span class="card-arrow">→</span></div>
+    <a class="card reveal" href="posts/gzh-auto-publish.html" data-cat="flow" style="--card-accent:#d97706">
+      <div class="card-media"><img class="card-thumb" src="assets/img/p-gzh-publish.svg" alt="" loading="lazy"><span class="media-no">03</span></div>
+      <div class="card-body">
+        <div class="card-top"><span class="tag">工作流</span><span class="card-date">2026-11</span></div>
+        <h3>公众号自动发布：把稿子送到草稿箱，最后一步留给人</h3>
+        <p>写稿 → 去味 → dry-run 双关卡 → 发草稿箱 → 人工群发。自动化边界画在哪里，比自动化本身更重要。</p>
+        <div class="card-foot"><span class="read">约 7 分钟</span><span class="card-arrow">→</span></div>
+      </div>
     </a>
-    <a class="card reveal" href="posts/local-gpu-transcribe.html" data-cat="data">
-      <img class="card-thumb" src="assets/img/p-vault-ingest.svg" alt="" loading="lazy">
-      <div class="card-top"><span class="tag">本地推理</span><span class="card-no">NO.04</span></div>
-      <h3>220 条视频自动进知识库：一条本地 GPU 摄取流水线</h3>
-      <p>Playwright 抓取 → ffmpeg 抽音 → faster-whisper large-v3 本地转写 → 误识分级纠错 → 结构化落盘。220 条视频沉淀成 1119 篇笔记。</p>
-      <div class="card-foot"><span class="date">2026-07 · 约 8 分钟</span><span class="card-arrow">→</span></div>
+    <a class="card reveal" href="posts/local-gpu-transcribe.html" data-cat="data" style="--card-accent:#7c3aed">
+      <div class="card-media"><img class="card-thumb" src="assets/img/p-vault-ingest.svg" alt="" loading="lazy"><span class="media-no">04</span></div>
+      <div class="card-body">
+        <div class="card-top"><span class="tag">本地推理</span><span class="card-date">2026-07</span></div>
+        <h3>220 条视频自动进知识库：一条本地 GPU 摄取流水线</h3>
+        <p>Playwright 抓取 → ffmpeg 抽音 → faster-whisper large-v3 本地转写 → 误识分级纠错 → 结构化落盘。220 条视频沉淀成 1119 篇笔记。</p>
+        <div class="card-foot"><span class="read">约 8 分钟</span><span class="card-arrow">→</span></div>
+      </div>
     </a>
-    <a class="card reveal" href="posts/self-healing-desktop.html" data-cat="ai">
-      <img class="card-thumb" src="assets/img/p-forge-selfheal.svg" alt="" loading="lazy">
-      <div class="card-top"><span class="tag">多 Agent</span><span class="card-no">NO.05</span></div>
-      <h3>Forge：一个关不掉、杀不死、还会自己验收的多 Agent 桌面应用</h3>
-      <p>服务与窗口解耦，watchdog 8 秒自愈，每个任务带 verify_cmd 验收 Gate，用 5 个必失败任务演练失败链路。</p>
-      <div class="card-foot"><span class="date">2026-09 · 约 8 分钟</span><span class="card-arrow">→</span></div>
+    <a class="card reveal" href="posts/self-healing-desktop.html" data-cat="ai" style="--card-accent:#059669">
+      <div class="card-media"><img class="card-thumb" src="assets/img/p-forge-selfheal.svg" alt="" loading="lazy"><span class="media-no">05</span></div>
+      <div class="card-body">
+        <div class="card-top"><span class="tag">多 Agent</span><span class="card-date">2026-09</span></div>
+        <h3>Forge：一个关不掉、杀不死、还会自己验收的多 Agent 桌面应用</h3>
+        <p>服务与窗口解耦，watchdog 8 秒自愈，每个任务带 verify_cmd 验收 Gate，用 5 个必失败任务演练失败链路。</p>
+        <div class="card-foot"><span class="read">约 8 分钟</span><span class="card-arrow">→</span></div>
+      </div>
     </a>
-    <a class="card reveal" href="posts/agent-orchestrator.html" data-cat="ai">
-      <img class="card-thumb" src="assets/img/p-orchestrator.svg" alt="" loading="lazy">
-      <div class="card-top"><span class="tag">多 Agent</span><span class="card-no">NO.06</span></div>
-      <h3>一人公司型 agent 团队：主 agent 怎么编排子 agent</h3>
-      <p>多 agent 的难点不是更聪明，是会分工。拆解一个「规划 + 分工 + 质检门禁」的最小可跑骨架。</p>
-      <div class="card-foot"><span class="date">2026-07 · 约 8 分钟</span><span class="card-arrow">→</span></div>
+    <a class="card reveal" href="posts/agent-orchestrator.html" data-cat="ai" style="--card-accent:#2563eb">
+      <div class="card-media"><img class="card-thumb" src="assets/img/p-orchestrator.svg" alt="" loading="lazy"><span class="media-no">06</span></div>
+      <div class="card-body">
+        <div class="card-top"><span class="tag">多 Agent</span><span class="card-date">2026-07</span></div>
+        <h3>一人公司型 agent 团队：主 agent 怎么编排子 agent</h3>
+        <p>多 agent 的难点不是更聪明，是会分工。拆解一个「规划 + 分工 + 质检门禁」的最小可跑骨架。</p>
+        <div class="card-foot"><span class="read">约 8 分钟</span><span class="card-arrow">→</span></div>
+      </div>
     </a>
-    <a class="card reveal" href="posts/mcp-collab.html" data-cat="ai">
-      <img class="card-thumb" src="assets/img/p-mcp-collab.svg" alt="" loading="lazy">
-      <div class="card-top"><span class="tag">MCP</span><span class="card-no">NO.07</span></div>
-      <h3>用 MCP 打通多 agent 协作：group chat 工具集设计</h3>
-      <p>用标准化的 tool 作为 agent 间统一接口，让多个 agent 像在群里聊天一样协作。附完整 tool schema 与调度器骨架。</p>
-      <div class="card-foot"><span class="date">2026-07 · 约 7 分钟</span><span class="card-arrow">→</span></div>
+    <a class="card reveal" href="posts/mcp-collab.html" data-cat="ai" style="--card-accent:#e11d48">
+      <div class="card-media"><img class="card-thumb" src="assets/img/p-mcp-collab.svg" alt="" loading="lazy"><span class="media-no">07</span></div>
+      <div class="card-body">
+        <div class="card-top"><span class="tag">MCP</span><span class="card-date">2026-07</span></div>
+        <h3>用 MCP 打通多 agent 协作：group chat 工具集设计</h3>
+        <p>用标准化的 tool 作为 agent 间统一接口，让多个 agent 像在群里聊天一样协作。附完整 tool schema 与调度器骨架。</p>
+        <div class="card-foot"><span class="read">约 7 分钟</span><span class="card-arrow">→</span></div>
+      </div>
     </a>
-    <a class="card reveal" href="posts/ai-programming-video.html" data-cat="flow">
-      <img class="card-thumb" src="assets/img/p-video-factory.svg" alt="" loading="lazy">
-      <div class="card-top"><span class="tag">AI Agent</span><span class="card-no">NO.08</span></div>
-      <h3>用 AI Agent 合成纯编程化视频</h3>
-      <p>把视频当代码生成：两个 Agent 分工 + Remotion 模板化渲染，四道关卡保证稳定优质，本地 GPU 零成本出片。</p>
-      <div class="card-foot"><span class="date">2026-07 · 约 8 分钟</span><span class="card-arrow">→</span></div>
+    <a class="card reveal" href="posts/ai-programming-video.html" data-cat="flow" style="--card-accent:#ea580c">
+      <div class="card-media"><img class="card-thumb" src="assets/img/p-video-factory.svg" alt="" loading="lazy"><span class="media-no">08</span></div>
+      <div class="card-body">
+        <div class="card-top"><span class="tag">AI Agent</span><span class="card-date">2026-07</span></div>
+        <h3>用 AI Agent 合成纯编程化视频</h3>
+        <p>把视频当代码生成：两个 Agent 分工 + Remotion 模板化渲染，四道关卡保证稳定优质，本地 GPU 零成本出片。</p>
+        <div class="card-foot"><span class="read">约 8 分钟</span><span class="card-arrow">→</span></div>
+      </div>
     </a>
-    <a class="card reveal" href="posts/vault-concurrent-write.html" data-cat="ai">
-      <img class="card-thumb" src="assets/img/p-single-writer.svg" alt="" loading="lazy">
-      <div class="card-top"><span class="tag">多 Agent</span><span class="card-no">NO.09</span></div>
-      <h3>多窗口并发写 vault 的根治：队列 + 单写者</h3>
-      <p>多个 agent 窗口抢同一个 git HEAD 把彼此 commit 挤成悬空，笔记凭空消失。用写入队列 + 物理单写者彻底根治。</p>
-      <div class="card-foot"><span class="date">2026-07 · 约 8 分钟</span><span class="card-arrow">→</span></div>
+    <a class="card reveal" href="posts/vault-concurrent-write.html" data-cat="ai" style="--card-accent:#0f766e">
+      <div class="card-media"><img class="card-thumb" src="assets/img/p-single-writer.svg" alt="" loading="lazy"><span class="media-no">09</span></div>
+      <div class="card-body">
+        <div class="card-top"><span class="tag">多 Agent</span><span class="card-date">2026-07</span></div>
+        <h3>多窗口并发写 vault 的根治：队列 + 单写者</h3>
+        <p>多个 agent 窗口抢同一个 git HEAD 把彼此 commit 挤成悬空，笔记凭空消失。用写入队列 + 物理单写者彻底根治。</p>
+        <div class="card-foot"><span class="read">约 8 分钟</span><span class="card-arrow">→</span></div>
+      </div>
     </a>
-    <a class="card reveal" href="posts/gpu-transcribe.html" data-cat="data">
-      <img class="card-thumb" src="assets/img/p-gpu-asr.svg" alt="" loading="lazy">
-      <div class="card-top"><span class="tag">本地推理</span><span class="card-no">NO.10</span></div>
-      <h3>用 faster-whisper + RTX 4060 把视频转写提速 10 倍</h3>
-      <p>40 分钟音频的转写从 49 分钟压到 5 分钟，彻底甩掉云端 ASR 的额度焦虑——单篇拆解这条管线的实测与踩坑。</p>
-      <div class="card-foot"><span class="date">2026-07 · 约 7 分钟</span><span class="card-arrow">→</span></div>
+    <a class="card reveal" href="posts/gpu-transcribe.html" data-cat="data" style="--card-accent:#0284c7">
+      <div class="card-media"><img class="card-thumb" src="assets/img/p-gpu-asr.svg" alt="" loading="lazy"><span class="media-no">10</span></div>
+      <div class="card-body">
+        <div class="card-top"><span class="tag">本地推理</span><span class="card-date">2026-07</span></div>
+        <h3>用 faster-whisper + RTX 4060 把视频转写提速 10 倍</h3>
+        <p>40 分钟音频的转写从 49 分钟压到 5 分钟，彻底甩掉云端 ASR 的额度焦虑——单篇拆解这条管线的实测与踩坑。</p>
+        <div class="card-foot"><span class="read">约 7 分钟</span><span class="card-arrow">→</span></div>
+      </div>
     </a>
   </div>
 </section>
-
 <footer class="footer">
   <div>© 2026 邢宇 · <a href="https://github.com/koujiaohan">GitHub</a> · <a href="index.html">博客</a></div>
-  <div class="fmark">built with vanilla html / css / js · no framework</div>
+  <div class="fmark">built with vanilla html / css / js · no framework · generated by build.py</div>
 </footer>
-
-<script>
-// 主题切换
-document.getElementById('themeBtn').addEventListener('click',function(){
-  var cur=document.documentElement.dataset.theme==='dark'?'light':'dark';
-  document.documentElement.dataset.theme=cur;
-  try{localStorage.setItem('xy-theme',cur)}catch(e){}
-});
-// 阅读进度
-window.addEventListener('scroll',function(){
-  var h=document.documentElement.scrollHeight-window.innerHeight;
-  var p=h>0?(window.scrollY/h*100):0;
-  document.getElementById('progress').style.width=p+'%';
-},{passive:true});
-// 分类筛选
-var btns=document.querySelectorAll('#filters .filter-btn');
-var cards=document.querySelectorAll('#grid .card');
-btns.forEach(function(b){b.addEventListener('click',function(){
-  btns.forEach(function(x){x.classList.remove('active')});b.classList.add('active');
-  var f=b.dataset.filter;
-  cards.forEach(function(c){c.hidden=(f!=='all'&&c.dataset.cat!==f)});
-})});
-
-// 滚动进场动画
-var revealObserver=new IntersectionObserver(function(entries){
-  entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');revealObserver.unobserve(e.target)}});
-},{threshold:.06,rootMargin:'0px 0px -40px 0px'});
-document.querySelectorAll('.reveal').forEach(function(el){revealObserver.observe(el)});
-// 卡片光晕跟随鼠标
-document.querySelectorAll('.card').forEach(function(card){
-  card.addEventListener('mousemove',function(e){
-    var r=card.getBoundingClientRect();
-    card.style.setProperty('--mx',(e.clientX-r.left)+'px');
-    card.style.setProperty('--my',(e.clientY-r.top)+'px');
-  });
-});
-// 统计数字滚动计数
-function animateNum(el){
-  var raw=el.textContent.trim();
-  var m=raw.match(/^(\d+)(.*)$/);
-  if(!m) return;
-  var target=parseInt(m[1]),suffix=m[2],start=null,dur=1100;
-  function step(ts){
-    if(!start) start=ts;
-    var t=Math.min((ts-start)/dur,1);
-    var ease=1-Math.pow(1-t,3);
-    el.textContent=Math.round(target*ease)+suffix;
-    if(t<1) requestAnimationFrame(step);
-  }
-  requestAnimationFrame(step);
-}
-var numObserver=new IntersectionObserver(function(entries){
-  entries.forEach(function(e){if(e.isIntersecting){animateNum(e.target);numObserver.unobserve(e.target)}});
-},{threshold:.5});
-document.querySelectorAll('.stat-num').forEach(function(el){numObserver.observe(el)});
-</script>
+<script src="assets/app.js"></script>
 </body>
 </html>

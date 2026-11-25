@@ -1,0 +1,49 @@
+<h1>用 AI Agent 合成纯编程化视频</h1>
+  <div class="meta"><span>2026-07 · AI Agent / Remotion / 视频生产 · 零成本</span><span>约 7 分钟</span></div>
+  <h2 id="s1"><span class="num">01</span>为什么做"纯编程化"视频</h2>
+  <p class="lead">传统剪辑靠人手：卡点、字幕、动效全在剪辑软件里一点一点拖，效率和一致性都不可控，批量更是不可能。我换了个思路——<strong>把视频当代码生成</strong>：用 <a href="https://www.remotion.dev">Remotion</a>（React 写视频）从模板出片，再用两个 AI Agent 的免费额度调大模型辅助我完成全流程。结果是一条<strong>完全由代码驱动、零人工剪辑</strong>的编程类视频。</p>
+  <div class="metrics">
+    <div class="metric"><span class="n">2</span><span class="l">Agent 分工</span></div>
+    <div class="metric"><span class="n">4 道</span><span class="l">稳定优质关卡</span></div>
+    <div class="metric"><span class="n">≥8 分</span><span class="l">钩子才合格</span></div>
+    <div class="metric"><span class="n">0 元</span><span class="l">本地 GPU 渲染</span></div>
+  </div>
+
+
+  <h2 id="s2"><span class="num">02</span>方案：两个 Agent + 一套方法论 skill</h2>
+  <p>分工不复杂：</p>
+  <ul>
+    <li><strong>WorkBuddy</strong>：调研"稳定优质生产"的方法论和工具选型（本地转写、auto-editor 粗剪、Remotion 模板化渲染），把渲染流程沉淀成可复用的 skill；同时把参考用的抖音干货视频本地转写进知识库当素材。</li>
+    <li><strong>Trae</strong>：按这套 skill 用 Remotion 写代码生成视频、在本地渲染成片，并多轮迭代直到画面稳定。</li>
+  </ul>
+  <p>核心不是"调一次模型"，而是把生产变成一条<strong>可复现的流水线</strong>。关键方法论来自 <code>ai-video-stable-production</code> 这个 skill：</p>
+  <div class="code">
+<div class="code-head"><i></i><i></i><i></i><span class="lang">code</span></div>
+<pre><code>稳定优质 ≠ 神工具，而是
+  模板化确定性生产（稳定）
+  × 迭代自审 + 人工闸门（优质）
+  × 钩子量化（推流）
+三层工程化流水线。模型只负责生成，流水线负责确定性 + 优质。</code></pre>
+</div>
+
+  <h2 id="s3"><span class="num">03</span>稳定优质的四道关卡</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>关卡</th><th>干什么</th><th>解决什么</th></tr></thead>
+    <tbody>
+      <tr><td>钩子量化</td><td class="win">开场套 5 维度评分（明确性/新奇性/承诺性/情绪强度/平台契合），≥8 分才合格</td><td class="win">前 3 秒完播率＝推流生死线，不凭感觉</td></tr>
+      <tr><td>本地确定性渲染</td><td>优先 Remotion 模板化 + 本地 GPU</td><td>禁用纯 SaaS 图生视频（随机、不可复现、按次花钱）</td></tr>
+      <tr><td>迭代自审 V1→Vn</td><td>先几帧 → 十几秒样片 → 整条，从局部到整体</td><td>返工成本最低，不一步到位</td></tr>
+      <tr><td>人工闸门</td><td>脚本/风格/成片必须人验收</td><td>审美判定权归人，Agent 只过技术门禁</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2 id="s4"><span class="num">04</span>踩过的坑（都是真摔过的）</h2>
+  <p><strong>1. Agent 听不懂人话。</strong> 视频看着还行，但细节上它总按自己的理解瞎发挥，没照具体指令落地。典型如「雪人头像不许开嘴」「竖图素材不许压扁」这类只有我知道的细节，它每次都自作主张。解法不是换流程，是把"人话"落成<strong>硬规则</strong>写进 skill + 渲染前"指令复述→逐条落地映射"门禁 + 关键细节不过审不动手。对应工具层也在找更可控的方案（结构化 MCP 工具而非黑箱生成）。</p>
+  <p><strong>2. 双进程抢 GPU。</strong> 多个窗口同时跑转写/渲染，两个 large-v3 在 8GB 显存上打架，长视频直接 OOM。给转写核心加了<strong>跨进程原子互斥锁</strong>（基于视频 ID 去重，同视频只转一次，另一个自动复用），根治撞车。这套机制开源在 <a href="https://github.com/koujiaohan/local-gpu-transcribe">local-gpu-transcribe</a>。</p>
+
+  
+  <h2 id="s5"><span class="num">05</span>为什么坚持零成本本地渲染</h2>
+  <p>这条流程里「本地 GPU 渲染」不是省钱那么简单。SaaS 图生视频有两个我受不了的问题：<strong>随机</strong>——同一个 prompt 两次出片不一样，没法把一条稳定的模板固化下来；<strong>按次计费</strong>——批量试错的成本会指数级上升，而视频生产恰恰需要大量试错。</p>
+  <p>Remotion + 本地 GPU 把这些不确定性全消掉了：模板是代码，改一个数字就是改一个参数；渲染是确定性的，同一份代码永远出同一条片；成本只有电费。更重要的是它让「迭代自审」变得可行——正因为重渲一条样片的边际成本接近零，我才敢用「先几帧、再十几秒、最后整条」这套从局部到整体的流程。<strong>成本结构决定了你能采用什么工作流</strong>，这是我在视频项目里最深的体会。</p>
+
+  <div class="callout"><span class="callout-label">一句话价值</span><p>把"视频生产"从手工作坊变成代码流水线——模板复用保证稳定、迭代自审保证优质、人工闸门保证不跑偏，全程靠免费额度的 Agent 跑完，本地 GPU 零成本渲染。这也是我"AI Agent 工程化"这条主线的最新实战。</p></div>

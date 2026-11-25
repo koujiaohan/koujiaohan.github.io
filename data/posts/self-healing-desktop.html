@@ -1,0 +1,40 @@
+<h1>Forge：一个关不掉、杀不死、还会自己验收的多 Agent 桌面应用</h1>
+  <div class="meta"><span>2026-09 – 2026-10</span><span>桌面应用 / 服务常驻 / watchdog</span><span>约 8 分钟</span></div>
+  <p class="lead">我做 Forge 的出发点很朴素：桌面窗口是给人看的，<strong>真正干活的东西不能随着窗口关掉而死</strong>。任务跑到一半关了窗口、服务崩了没人知道、跑完了也不知道结果对不对——这三个问题不解决，多 agent 桌面应用就只是个能看的壳。</p>
+
+  <div class="metrics">
+    <div class="metric"><span class="n">8 s</span><span class="l">watchdog 自愈时间</span></div>
+    <div class="metric"><span class="n">5 个</span><span class="l">必失败演练任务</span></div>
+    <div class="metric"><span class="n">65</span><span class="l">备份文件数</span></div>
+    <div class="metric"><span class="n">9.7 MB</span><span class="l">备份体积 · 全量恢复复验</span></div>
+  </div>
+
+  <h2 id="s1"><span class="num">01</span>先解耦：服务常驻，窗口只是前端</h2>
+  <p>第一版我把逻辑写在窗口进程里，结果显而易见——关窗等于杀进程，正在排队的任务全丢。改成服务与窗口解耦：<strong>服务以 standalone 进程常驻，窗口只作前端</strong>。关掉窗口，服务继续跑；重开窗口，任务状态和排队队列都还在，因为它们从来就不在窗口里。</p>
+  <p>这个结构看着简单，但它定了整个系统的基调：<strong>UI 是可替换的视图，状态有自己独立的家。</strong>后来加第二个前端、做远程调用，都因为这条边界没返工。</p>
+
+  <h2 id="s2"><span class="num">02</span>watchdog：8 秒把被杀的服务拉回来</h2>
+  <p>光常驻还不够，进程会被系统杀、会崩、会卡死。我加了个 watchdog 盯健康状态：一旦检测到服务不健康，<strong>8 秒内自动拉起</strong>，然后复检健康状态，再让计划的返回码归零。</p>
+  <p>这套东西我太熟了——它就是<strong>嵌入式里的看门狗</strong>。小车项目里丢线自恢复、这里的进程自愈，本质都是同一件事：<strong>系统要能发现自己不对劲，并且自己回到正轨，而不是等人来救。</strong>从硬件搬到桌面软件，思路一个字都没改。</p>
+  <div class="code">
+    <div class="code-head"><i></i><i></i><i></i><span class="lang">python · watchdog 思路</span></div>
+<pre><code>while True:
+    if not health_check(service):       # 心跳 / 健康检查
+        restart(service)                # 拉起服务
+        wait_until(healthy, timeout=8)  # 8 秒内复检
+        reset_plan_returncode()         # 归零，避免误判失败
+    sleep(1)</code></pre>
+  </div>
+
+  <h2 id="s3"><span class="num">03</span>验收 Gate：每个任务自带 verify_cmd</h2>
+  <p>多 agent 干活最容易自欺的地方是「它说做完了」。agent 报告成功不等于真的成功——它可能理解错了要求，可能漏了一步，也可能把失败当成功报上来。我的处理是给每个任务挂一个 <code>verify_cmd</code>：任务跑完，自动执行这条命令判定 PASS / FAIL，并把证据链留存下来。</p>
+  <p>关键在「自动」两个字。如果验收还要人去点，那和没有一样；只有把验收做成任务的一部分、跑完就判，才能保证<strong>每一个「完成」都有客观依据</strong>。这跟我在求职流水线里用覆盖率校验 LLM 打分、在小车里用示波器验证供电，是同一条原则。</p>
+
+  <h2 id="s4"><span class="num">04</span>失败链路演练：故意让它失败</h2>
+  <p>光有验收 Gate 还不够——你怎么知道失败的时候系统会走对流程？我专门设计了 <strong>5 个必失败任务</strong>去演练失败引导链路：让任务确实完不成，看系统会不会正确判 FAIL、会不会给出有用的提示、会不会引导人去修，而不是卡住或者假装成功。</p>
+  <div class="callout"><span class="callout-label">反直觉</span><p>正常路径的代码谁都会写，真正区分系统成熟度的，是<strong>失败路径有没有被认真设计过</strong>。故意造 5 个失败，比多写 50 行正常逻辑更能说明这个系统靠不靠谱。</p></div>
+
+  <h2 id="s5"><span class="num">05</span>备份恢复：把最坏情况演练一遍</h2>
+  <p>最后是数据兜底。脚本化备份 <strong>4 席位、65 个文件、9.7 MB</strong>。但备份本身也需要验证——我人为注入数据损坏，然后做全量恢复并复验，确认恢复出来的东西是对的。<strong>没验证过的备份等于没有备份</strong>，这句话在出事之前听着像废话，出事之后才知道是救命的。</p>
+
+  <blockquote><strong>一句话价值：</strong>Forge 表面是个多 agent 桌面应用，内核其实是我从嵌入式带过来的一套工程习惯——<strong>看门狗、自恢复、验收证据、失败演练</strong>。工具从示波器换成了日志和 verify_cmd，但「结论看实测、不看应该没问题」这条没变。</blockquote>

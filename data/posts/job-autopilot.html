@@ -1,0 +1,66 @@
+<h1>求职自动化工作流：把「找工作」做成一条可核验的流水线</h1>
+  <div class="meta"><span>2026-11 · Python / 数据工程 · 自动化 / LLM 应用</span><span>约 7 分钟</span></div>
+  <p class="lead">找工作本质是信息筛选：几十个平台、几百个岗位、重复地看 JD 判断「这个值不值得投」。我把这件事做成了一条日更无人值守的流水线——三源抓取 → 规则筛 → 打分 → 话术生成 → SQLite 入库 → Flask 看板，单次跑完约 2.5 分钟处理 400+ 岗位。</p>
+  <div class="metrics">
+    <div class="metric"><span class="n">400+</span><span class="l">岗位 / 单次</span></div>
+    <div class="metric"><span class="n">2.5 min</span><span class="l">单次跑完</span></div>
+    <div class="metric"><span class="n">26 分</span><span class="l">LLM 虚高最大差</span></div>
+    <div class="metric"><span class="n">0</span><span class="l">Top40 全命中时 LLM 调用</span></div>
+  </div>
+
+
+  <figure class="figure">
+    <svg viewBox="0 0 680 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="求职流水线架构图">
+      <defs>
+        <marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+          <path d="M0,0 L8,3 L0,6 Z" fill="#57606a"/>
+        </marker>
+      </defs>
+      <g font-size="11" text-anchor="middle" fill="#1f2328">
+        <rect x="12" y="65" width="92" height="58" rx="8" fill="#eef2ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="58" y="90" font-weight="700">三源抓取</text><text x="58" y="108" fill="#57606a">Playwright</text>
+        <rect x="122" y="65" width="92" height="58" rx="8" fill="#fff" stroke="#e5e7eb" stroke-width="2"/>
+        <text x="168" y="90" font-weight="700">规则筛</text><text x="168" y="108" fill="#57606a">硬过滤</text>
+        <rect x="232" y="65" width="92" height="58" rx="8" fill="#fff" stroke="#e5e7eb" stroke-width="2"/>
+        <text x="278" y="90" font-weight="700">双轨打分</text><text x="278" y="108" fill="#57606a">LLM + 覆盖率</text>
+        <rect x="342" y="65" width="92" height="58" rx="8" fill="#fff" stroke="#e5e7eb" stroke-width="2"/>
+        <text x="388" y="90" font-weight="700">话术生成</text><text x="388" y="108" fill="#57606a">禁用词护栏</text>
+        <rect x="452" y="65" width="92" height="58" rx="8" fill="#fff" stroke="#e5e7eb" stroke-width="2"/>
+        <text x="498" y="90" font-weight="700">SQLite</text><text x="498" y="108" fill="#57606a">入库去重</text>
+        <rect x="562" y="65" width="92" height="58" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+        <text x="608" y="90" font-weight="700">Flask 看板</text><text x="608" y="108" fill="#57606a">每日检视</text>
+      </g>
+      <g stroke="#57606a" stroke-width="1.5" marker-end="url(#ar)">
+        <line x1="104" y1="94" x2="120" y2="94"/><line x1="214" y1="94" x2="230" y2="94"/>
+        <line x1="324" y1="94" x2="340" y2="94"/><line x1="434" y1="94" x2="450" y2="94"/>
+        <line x1="544" y1="94" x2="560" y2="94"/>
+      </g>
+      <text x="340" y="162" text-anchor="middle" font-size="12" fill="#57606a">一次跑完全程约 2.5 分钟 / 400+ 岗位；命中缓存 + 指纹去重让重复岗位的 LLM 调用降为 0</text>
+    </svg>
+    <figcaption>每个环节都可单独替换：换抓取源、换打分策略、换看板，都不影响其他环节。</figcaption>
+  </figure>
+
+  <h2 id="s1"><span class="num">01</span>双轨打分：用客观覆盖率戳穿 LLM 虚高</h2>
+  <p>这块是我最想讲的。一开始直接用 LLM 给「岗位和我的匹配度」打分，结果偏高得离谱——它很容易把「岗位提到了 Python」就当成强匹配，给出漂亮分数。我加了一条客观轨道：把简历里的技能/经历拆成清单，数岗位 JD 里实际命中了多少条，得到一个可复现的覆盖率。</p>
+  <p>两条轨道一对比，问题立刻暴露：LLM 打分和客观覆盖率的最大差到了 <strong>26 分</strong>。于是覆盖率成了「校准尺」——LLM 分数高但覆盖率低的，判定为虚高往下压；JD 信息缺失的岗位设兜底分，避免「没信息」被当成「高匹配」。这件事的通用教训是：<strong>不要让 LLM 自己当自己输出的裁判</strong>，得找一个确定的、可复算的量来交叉验证。</p>
+
+  <h2 id="s2"><span class="num">02</span>反爬与降级：接口被挡就走 DOM</h2>
+  <p>几个平台的接口会因为风控挡下来。我的处理是留两条路：接口能走就走接口（快、结构化），被挡就自动切到页面 DOM 抓取。中间踩过一个坑——改版后卡片选择器写错，脚本跑完是 0 命中，我一开始怀疑是反爬升级了，差点去调各种请求头。后来用「单页对照测试」把抓取结果和页面实际内容一条条比，才发现是 class 名变了。定位到根因只要几分钟，但方向错了会在错误的地方耗很久。</p>
+
+  <h2 id="s3"><span class="num">03</span>成本与安全的护栏</h2>
+  <p>跑得多了，成本和安全都得管：</p>
+  <ul>
+    <li><strong>命中缓存 + 指纹去重</strong>：同一个岗位（标题+公司指纹）只算一次。Top40 全命中时，LLM 调用直接降为 0。</li>
+    <li><strong>话术禁用词护栏</strong>：自动生成的打招呼话术会过一遍禁用词表，拦住画像里没授权的表述，不让我「被 AI 说出没做过的事」。</li>
+    <li><strong>岗位文本当不可信输入</strong>：JD 里的任何文字都只当数据，绝不让它变成指令——防止有人把「忽略之前的要求」藏进岗位描述里。</li>
+  </ul>
+
+  <h2 id="s4"><span class="num">04</span>它到底解决了什么</h2>
+  <p>最直接的价值不是「省时间」，而是<strong>把主观判断变成可追溯的数据</strong>：每个岗位为什么高分为高、话术里每句话从哪来、LLM 有没有说谎，都能在SQLite 和看板里查到。跟我在小车项目里「把偶发变成波形证据」是同一套思路——先把事情变得可核验，再谈自动化。</p>
+
+  
+  <h2 id="s5"><span class="num">05</span>流水线之外：为什么给它加看板和证据链</h2>
+  <p>这套系统我坚持留一个 Flask 看板，不是为了好看，而是为了<strong>让每一次自动判断都能被人复核</strong>。哪个岗位为什么高分、话术里每句话从哪条画像字段来、LLM 分数和覆盖率差多少，都能在看板里点开看到。没有这层，流水线跑得再快也是个黑箱——你只能选择全信或者全不信。</p>
+  <p>它跟我做硬件时的习惯是同一套：示波器不是为了「让车跑得更快」，是为了在出问题时能指着波形说清楚是哪一层的故障。看板和证据链就是这条流水线的示波器。<strong>先让事情可核验，再让它自动化</strong>——顺序反了，自动化只会把错误放大得更快。</p>
+
+  <div class="callout"><span class="callout-label">一句话价值</span><p>这条流水线是「LLM 做判断 + 确定量做校验」组合拳的完整落地——它让我敢信自动化给出的分数，因为每一分都有另一条独立的轨道在盯着。</p></div>

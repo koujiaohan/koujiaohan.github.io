@@ -336,3 +336,97 @@ blockquote{margin:24px 0;padding:16px 20px;background:var(--surface);border:1px 
   body{background:#fff}
   .reveal{opacity:1!important;transform:none!important}
 }
+
+/* ==========================================================================
+   v2 拼图主题：分类色贯穿 + 分层动效  （追加覆盖，保留上面已验证的布局）
+   ========================================================================== */
+:root{
+  --cat-ai:#7c3aed; --cat-embed:#0891b2; --cat-data:#4f46e5; --cat-flow:#ea580c;
+}
+
+/* ---- 统计区：数字带微渐变，标签更清晰 ---- */
+.stat-num{background:linear-gradient(135deg,var(--brand),var(--brand-2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.stat-num .plus{-webkit-text-fill-color:var(--brand)}
+.section-count{
+  display:inline-block;font-family:var(--mono);font-size:12px;font-weight:700;color:var(--brand);
+  background:var(--brand-soft);border:1px solid color-mix(in srgb,var(--brand) 20%,transparent);
+  padding:2px 9px;border-radius:999px;vertical-align:middle;margin-left:6px;
+}
+
+/* ---- 卡片：拼图块（分类色贯穿 + 新结构） ---- */
+.grid{gap:20px}
+.card{
+  --card-accent:var(--brand);
+  padding:0;                       /* 图片贴边到圆角 */
+  border-radius:16px;
+  transition:transform .32s cubic-bezier(.2,.8,.2,1),border-color .28s,box-shadow .32s;
+}
+.card .card-media{
+  position:relative;overflow:hidden;background:var(--surface-2);
+  border-bottom:1px solid var(--border);
+}
+.card .card-thumb{
+  display:block;width:100%;height:152px;object-fit:cover;object-position:center 46%;
+  border:0;border-radius:0;margin:0;
+  transition:transform .55s cubic-bezier(.2,.8,.2,1),filter .4s;
+}
+.card:hover .card-thumb{transform:scale(1.06);filter:saturate(1.18) brightness(1.02)}
+.card .media-no{
+  position:absolute;top:12px;right:14px;z-index:3;
+  font-family:var(--mono);font-size:11px;font-weight:800;letter-spacing:.04em;
+  color:#fff;background:color-mix(in srgb,var(--card-accent) 88%,transparent);
+  padding:4px 10px;border-radius:999px;
+  box-shadow:0 4px 12px -3px color-mix(in srgb,var(--card-accent) 60%,transparent);
+}
+.card .card-body{padding:22px 24px 20px;display:flex;flex-direction:column;flex:1}
+.card .card-top{margin-bottom:12px}
+.card .tag{
+  color:var(--card-accent);
+  background:color-mix(in srgb,var(--card-accent) 11%,transparent);
+  border:1px solid color-mix(in srgb,var(--card-accent) 22%,transparent);
+}
+.card .card-date{font-family:var(--mono);font-size:12px;color:var(--text-3);font-weight:600}
+.card h3{transition:color .2s}
+.card:hover h3{color:var(--card-accent)}
+.card .card-foot{margin-top:auto}
+.card .read{color:var(--text-3);font-size:12px;font-family:var(--mono)}
+.card .card-arrow{
+  background:color-mix(in srgb,var(--card-accent) 10%,var(--surface-2));
+  color:var(--card-accent);
+}
+.card:hover .card-arrow{background:var(--card-accent);color:#fff;transform:translateX(4px)}
+/* 分类色边框 + 光晕 */
+.card:hover{border-color:color-mix(in srgb,var(--card-accent) 55%,var(--border))}
+.card::after{background:linear-gradient(135deg,color-mix(in srgb,var(--card-accent) 9%,transparent),transparent 55%)}
+.card::before{background:radial-gradient(320px circle at var(--mx) var(--my),color-mix(in srgb,var(--card-accent) 13%,transparent),transparent 70%)}
+/* 卡片顶部一条分类色细线（悬停显现） */
+.card .card-media::after{
+  content:"";position:absolute;left:0;right:0;top:0;height:3px;
+  background:linear-gradient(90deg,var(--card-accent),transparent);
+  transform:scaleX(0);transform-origin:left;transition:transform .38s cubic-bezier(.2,.8,.2,1);z-index:4;
+}
+.card:hover .card-media::after{transform:scaleX(1)}
+
+/* ---- 进场动效：卡片错峰上浮 + 轻微旋转归位 ---- */
+.reveal{transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.8,.2,1)}
+.card.reveal{transform:translateY(26px) scale(.985)}
+.card.reveal.in{transform:none}
+.card:hover{transform:translateY(-6px)}
+
+/* ---- 筛选切换：卡片短暂缩放反馈 ---- */
+.card[hidden]{display:none}
+
+/* ---- 文章页：头图加分类色描边光、章节序号分类色 ---- */
+.article{--card-accent:var(--brand)}
+.article-hero{border-color:color-mix(in srgb,var(--card-accent) 28%,var(--border));box-shadow:0 10px 30px -14px color-mix(in srgb,var(--card-accent) 40%,transparent)}
+.article h2 .num{background:linear-gradient(135deg,var(--card-accent),var(--brand-2))}
+.lead{border-left-color:var(--card-accent)}
+
+/* ---- 主题按钮：图标随主题切换 ---- */
+.nav-icon{font-size:16px}
+
+@media(prefers-reduced-motion:reduce){
+  .card.reveal,.card.reveal.in{transform:none!important}
+  .card:hover{transform:none!important}
+  .card .card-thumb,.card .card-media::after{transition:none!important}
+}

@@ -1,0 +1,485 @@
+{
+  "_说明": "唯一数据源。新增项目：复制一个对象，填好字段，在 data/posts/ 建同名正文片段，然后运行 python build.py。",
+  "site": {
+    "title": "邢宇 · 技术博客",
+    "desc": "邢宇的技术博客：AI Agent、嵌入式实战、数据工程与自动化工作流。每一个项目都附可运行代码与真实数据。",
+    "github": "https://github.com/koujiaohan",
+    "stats": [
+      {
+        "n": "8",
+        "suffix": "+",
+        "label": "实战项目笔记"
+      },
+      {
+        "n": "7",
+        "suffix": "",
+        "label": "开源配套仓库"
+      },
+      {
+        "n": "1119",
+        "suffix": "",
+        "label": "篇知识库笔记"
+      },
+      {
+        "n": "10",
+        "suffix": "×",
+        "label": "本地转写提速"
+      }
+    ]
+  },
+  "categories": [
+    {
+      "id": "all",
+      "label": "全部"
+    },
+    {
+      "id": "ai",
+      "label": "AI Agent"
+    },
+    {
+      "id": "embed",
+      "label": "嵌入式"
+    },
+    {
+      "id": "data",
+      "label": "数据工程"
+    },
+    {
+      "id": "flow",
+      "label": "自动化"
+    }
+  ],
+  "projects": [
+    {
+      "id": "smart-car",
+      "no": "01",
+      "cat": "embed",
+      "tag": "嵌入式",
+      "title": "智能搬运小车：把「偶发」变成可复现的波形证据",
+      "desc": "机械—电路—固件全链路独立完成：先测出电机启动的地弹才改板，用 60+ 组采样定颜色判据，5ms 定拍主循环跑通整机。",
+      "date": "2026-11",
+      "read": "约 8 分钟",
+      "img": "p-smart-car.svg",
+      "sections": [
+        "先怀疑软件滤波，结果是硬件地弹",
+        "颜色判据：为什么单阈值一定会错",
+        "固件：5ms 定拍，不用中断和长延时",
+        "调试闭环：把「右轮不对劲」定位到两个具体缺陷",
+        "为什么这些细节值得单独讲"
+      ],
+      "metrics": [
+        {
+          "n": "60+",
+          "l": "组原始 RGBW 采样"
+        },
+        {
+          "n": "30%→5%",
+          "l": "颜色读数抖动"
+        },
+        {
+          "n": "5 ms",
+          "l": "定拍主循环"
+        },
+        {
+          "n": "120 mV",
+          "l": "电机启动纹波"
+        }
+      ],
+      "art": {
+        "kind": "wave",
+        "main": "#0891b2",
+        "c1": "#ecfeff",
+        "c2": "#cffafe",
+        "badge": "嵌入式 / 搬运小车"
+      }
+    },
+    {
+      "id": "job-autopilot",
+      "no": "02",
+      "cat": "data",
+      "tag": "数据工程",
+      "title": "求职自动化工作流：把找工作做成一条可核验的流水线",
+      "desc": "三源抓取 → 规则筛 → 双轨打分 → 入库 → 看板。用客观覆盖率戳穿 LLM 打分虚高（最大差 26 分），用去重压低调用成本。",
+      "date": "2026-11",
+      "read": "约 7 分钟",
+      "img": "p-job-autopilot.svg",
+      "sections": [
+        "双轨打分：用客观覆盖率戳穿 LLM 虚高",
+        "反爬与降级：接口被挡就走 DOM",
+        "成本与安全的护栏",
+        "它到底解决了什么",
+        "流水线之外：为什么给它加看板和证据链"
+      ],
+      "metrics": [
+        {
+          "n": "400+",
+          "l": "岗位 / 单次"
+        },
+        {
+          "n": "2.5 min",
+          "l": "单次跑完"
+        },
+        {
+          "n": "26 分",
+          "l": "LLM 虚高最大差"
+        },
+        {
+          "n": "0",
+          "l": "Top40 全命中时 LLM 调用"
+        }
+      ],
+      "art": {
+        "kind": "funnel",
+        "main": "#4f46e5",
+        "c1": "#eef2ff",
+        "c2": "#e0e7ff",
+        "badge": "Python / 求职自动化"
+      }
+    },
+    {
+      "id": "gzh-auto-publish",
+      "no": "03",
+      "cat": "flow",
+      "tag": "工作流",
+      "title": "公众号自动发布：把稿子送到草稿箱，最后一步留给人",
+      "desc": "写稿 → 去味 → dry-run 双关卡 → 发草稿箱 → 人工群发。自动化边界画在哪里，比自动化本身更重要。",
+      "date": "2026-11",
+      "read": "约 7 分钟",
+      "img": "p-gzh-publish.svg",
+      "sections": [
+        "核心边界：agent 发草稿箱，人点群发",
+        "dry-run 双关卡：ERROR 清零才准发",
+        "写稿：真实 > 漂亮",
+        "两条流水线的边界对照"
+      ],
+      "metrics": [
+        {
+          "n": "5 步",
+          "l": "标准发布流程"
+        },
+        {
+          "n": "2 关",
+          "l": "dry-run 校验"
+        },
+        {
+          "n": "0",
+          "l": "ERROR 才准发"
+        },
+        {
+          "n": "人",
+          "l": "最后群发拍板"
+        }
+      ],
+      "art": {
+        "kind": "gate",
+        "main": "#d97706",
+        "c1": "#fffbeb",
+        "c2": "#fef3c7",
+        "badge": "内容自动化 / 发布"
+      }
+    },
+    {
+      "id": "local-gpu-transcribe",
+      "no": "04",
+      "cat": "data",
+      "tag": "本地推理",
+      "title": "220 条视频自动进知识库：一条本地 GPU 摄取流水线",
+      "desc": "Playwright 抓取 → ffmpeg 抽音 → faster-whisper large-v3 本地转写 → 误识分级纠错 → 结构化落盘。220 条视频沉淀成 1119 篇笔记。",
+      "date": "2026-07",
+      "read": "约 8 分钟",
+      "img": "p-vault-ingest.svg",
+      "sections": [
+        "为什么必须全自动",
+        "五步链路：从链接到笔记",
+        "让笔记能找到彼此：TF-IDF + SQLite",
+        "七维质检：给数据装个看门狗",
+        "多 agent 分工与串行入库"
+      ],
+      "metrics": [
+        {
+          "n": "220",
+          "l": "条视频已摄取"
+        },
+        {
+          "n": "1119",
+          "l": "篇知识库笔记"
+        },
+        {
+          "n": "7 维",
+          "l": "质检脚本维度"
+        },
+        {
+          "n": "0",
+          "l": "断链 / 孤页残留"
+        }
+      ],
+      "art": {
+        "kind": "network",
+        "main": "#7c3aed",
+        "c1": "#f5f3ff",
+        "c2": "#ede9fe",
+        "badge": "本地 GPU / 知识库摄取"
+      }
+    },
+    {
+      "id": "self-healing-desktop",
+      "no": "05",
+      "cat": "ai",
+      "tag": "多 Agent",
+      "title": "Forge：一个关不掉、杀不死、还会自己验收的多 Agent 桌面应用",
+      "desc": "服务与窗口解耦，watchdog 8 秒自愈，每个任务带 verify_cmd 验收 Gate，用 5 个必失败任务演练失败链路。",
+      "date": "2026-09",
+      "read": "约 8 分钟",
+      "img": "p-forge-selfheal.svg",
+      "sections": [
+        "先解耦：服务常驻，窗口只是前端",
+        "watchdog：8 秒把被杀的服务拉回来",
+        "验收 Gate：每个任务自带 verify_cmd",
+        "失败链路演练：故意让它失败",
+        "备份恢复：把最坏情况演练一遍"
+      ],
+      "metrics": [
+        {
+          "n": "8 s",
+          "l": "watchdog 自愈时间"
+        },
+        {
+          "n": "5 个",
+          "l": "必失败演练任务"
+        },
+        {
+          "n": "65",
+          "l": "备份文件数"
+        },
+        {
+          "n": "9.7 MB",
+          "l": "备份体积 · 全量恢复复验"
+        }
+      ],
+      "art": {
+        "kind": "loop",
+        "main": "#059669",
+        "c1": "#ecfdf5",
+        "c2": "#d1fae5",
+        "badge": "桌面应用 / 自愈"
+      }
+    },
+    {
+      "id": "agent-orchestrator",
+      "no": "06",
+      "cat": "ai",
+      "tag": "多 Agent",
+      "title": "一人公司型 agent 团队：主 agent 怎么编排子 agent",
+      "desc": "多 agent 的难点不是更聪明，是会分工。拆解一个「规划 + 分工 + 质检门禁」的最小可跑骨架。",
+      "date": "2026-07",
+      "read": "约 8 分钟",
+      "img": "p-orchestrator.svg",
+      "sections": [
+        "多 agent 的核心不是「更聪明」，是「会分工」",
+        "架构：Orchestrator + 三个 specialist",
+        "最容易写错的地方：质检门禁",
+        "怎么接真实大模型",
+        "什么时候不该用多 agent"
+      ],
+      "metrics": [
+        {
+          "n": "1",
+          "l": "主 agent 编排"
+        },
+        {
+          "n": "3",
+          "l": "specialist 角色"
+        },
+        {
+          "n": "1 处",
+          "l": "最容易写错的门禁"
+        },
+        {
+          "n": "0 行",
+          "l": "换模型要改的调度代码"
+        }
+      ],
+      "art": {
+        "kind": "hub-orch",
+        "main": "#2563eb",
+        "c1": "#eff6ff",
+        "c2": "#dbeafe",
+        "badge": "多 Agent / 编排"
+      }
+    },
+    {
+      "id": "mcp-collab",
+      "no": "07",
+      "cat": "ai",
+      "tag": "MCP",
+      "title": "用 MCP 打通多 agent 协作：group chat 工具集设计",
+      "desc": "用标准化的 tool 作为 agent 间统一接口，让多个 agent 像在群里聊天一样协作。附完整 tool schema 与调度器骨架。",
+      "date": "2026-07",
+      "read": "约 7 分钟",
+      "img": "p-mcp-collab.svg",
+      "sections": [
+        "agent 之间到底怎么互相调用",
+        "核心：tool 作为统一接口",
+        "调度器 + 消息总线",
+        "怎么换成真实 MCP",
+        "从 demo 到生产：换传输不换逻辑"
+      ],
+      "metrics": [
+        {
+          "n": "3 件套",
+          "l": "name/desc/schema"
+        },
+        {
+          "n": "1 条",
+          "l": "统一接口"
+        },
+        {
+          "n": "3 个",
+          "l": "group chat 工具"
+        },
+        {
+          "n": "stdio/SSE",
+          "l": "生产传输"
+        }
+      ],
+      "art": {
+        "kind": "hub-mcp",
+        "main": "#e11d48",
+        "c1": "#fff1f2",
+        "c2": "#ffe4e6",
+        "badge": "MCP / 多 Agent 协作"
+      }
+    },
+    {
+      "id": "ai-programming-video",
+      "no": "08",
+      "cat": "flow",
+      "tag": "AI Agent",
+      "title": "用 AI Agent 合成纯编程化视频",
+      "desc": "把视频当代码生成：两个 Agent 分工 + Remotion 模板化渲染，四道关卡保证稳定优质，本地 GPU 零成本出片。",
+      "date": "2026-07",
+      "read": "约 8 分钟",
+      "img": "p-video-factory.svg",
+      "sections": [
+        "为什么做\"纯编程化\"视频",
+        "方案：两个 Agent + 一套方法论 skill",
+        "稳定优质的四道关卡",
+        "踩过的坑（都是真摔过的）",
+        "为什么坚持零成本本地渲染"
+      ],
+      "metrics": [
+        {
+          "n": "2",
+          "l": "Agent 分工"
+        },
+        {
+          "n": "4 道",
+          "l": "稳定优质关卡"
+        },
+        {
+          "n": "≥8 分",
+          "l": "钩子才合格"
+        },
+        {
+          "n": "0 元",
+          "l": "本地 GPU 渲染"
+        }
+      ],
+      "art": {
+        "kind": "film",
+        "main": "#ea580c",
+        "c1": "#fff7ed",
+        "c2": "#ffedd5",
+        "badge": "AI Agent / 视频生产"
+      }
+    },
+    {
+      "id": "vault-concurrent-write",
+      "no": "09",
+      "cat": "ai",
+      "tag": "多 Agent",
+      "title": "多窗口并发写 vault 的根治：队列 + 单写者",
+      "desc": "多个 agent 窗口抢同一个 git HEAD 把彼此 commit 挤成悬空，笔记凭空消失。用写入队列 + 物理单写者彻底根治。",
+      "date": "2026-07",
+      "read": "约 8 分钟",
+      "img": "p-single-writer.svg",
+      "sections": [
+        "一个不显眼但会咬人的坑",
+        "核心心法：物理单写者",
+        "架构：队列 + 单写者",
+        "接入方怎么用",
+        "红线（代码硬实现）",
+        "诚实边界",
+        "为什么不用「文件锁」而用队列"
+      ],
+      "metrics": [
+        {
+          "n": "1",
+          "l": "物理写者"
+        },
+        {
+          "n": "0",
+          "l": "悬空 commit"
+        },
+        {
+          "n": "3 条",
+          "l": "代码硬红线"
+        },
+        {
+          "n": "自动",
+          "l": "下轮消费队列"
+        }
+      ],
+      "art": {
+        "kind": "queue",
+        "main": "#0f766e",
+        "c1": "#f0fdfa",
+        "c2": "#ccfbf1",
+        "badge": "多窗口 / 并发写"
+      }
+    },
+    {
+      "id": "gpu-transcribe",
+      "no": "10",
+      "cat": "data",
+      "tag": "本地推理",
+      "title": "用 faster-whisper + RTX 4060 把视频转写提速 10 倍",
+      "desc": "40 分钟音频的转写从 49 分钟压到 5 分钟，彻底甩掉云端 ASR 的额度焦虑——单篇拆解这条管线的实测与踩坑。",
+      "date": "2026-07",
+      "read": "约 7 分钟",
+      "img": "p-gpu-asr.svg",
+      "sections": [
+        "为什么不直接用云端 ASR",
+        "方案：faster-whisper + ffmpeg + CUDA",
+        "实测：约 10 倍提速",
+        "踩过的坑（都是真摔过的）",
+        "本地化带来的连锁收益"
+      ],
+      "metrics": [
+        {
+          "n": "10×",
+          "l": "提速"
+        },
+        {
+          "n": "49→5 min",
+          "l": "40 分钟音频"
+        },
+        {
+          "n": "1.5 GB",
+          "l": "large-v3 模型"
+        },
+        {
+          "n": "0",
+          "l": "数据出本机"
+        }
+      ],
+      "art": {
+        "kind": "asr",
+        "main": "#0284c7",
+        "c1": "#f0f9ff",
+        "c2": "#e0f2fe",
+        "badge": "本地推理 / faster-whisper"
+      }
+    }
+  ]
+}
