@@ -30,7 +30,7 @@
   <div class="breadcrumb"><a href="../index.html">首页</a> / 项目笔记 / 多 Agent</div>
   <h1>Forge：一个关不掉、杀不死、还会自己验收的多 Agent 桌面应用</h1>
   <div class="meta"><span>2026-09 – 2026-10</span><span>桌面应用 / 服务常驻 / watchdog</span><span>约 8 分钟</span></div>
-  <img class="article-hero reveal" src="../assets/img/robot-clipboard.webp" alt="self-healing-desktop 配图" loading="lazy">
+  <img class="article-hero reveal" src="../assets/img/p-forge-selfheal.svg" alt="self-healing-desktop 配图" loading="lazy">
 
   <p class="lead">我做 Forge 的出发点很朴素：桌面窗口是给人看的，<strong>真正干活的东西不能随着窗口关掉而死</strong>。任务跑到一半关了窗口、服务崩了没人知道、跑完了也不知道结果对不对——这三个问题不解决，多 agent 桌面应用就只是个能看的壳。</p>
 
@@ -102,7 +102,7 @@ window.addEventListener('scroll',function(){
 var revObs=new IntersectionObserver(function(es){
   es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');revObs.unobserve(e.target)}});
 },{threshold:.05,rootMargin:'0px 0px -30px 0px'});
-document.querySelectorAll('.article h2,.metrics,.code,.callout,.figure,.article-figure,.table-wrap').forEach(function(el){el.classList.add('reveal');revObs.observe(el)});
+document.querySelectorAll('.article h2,.article-hero,.metrics,.code,.callout,.figure,.article-figure,.table-wrap').forEach(function(el){el.classList.add('reveal');revObs.observe(el)});
 var tocLinks=[].slice.call(document.querySelectorAll('.toc a'));
 if(tocLinks.length){
   var heads=[].slice.call(document.querySelectorAll('.article h2[id]'));

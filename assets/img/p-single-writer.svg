@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 540" width="720" height="540">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#f0fdfa"/><stop offset="1" stop-color="#ccfbf1"/>
+</linearGradient>
+<marker id="ar" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+<path d="M0,0 L0,6 L9,3 z" fill="#0f766e"/>
+</marker>
+<filter id="sh" x="-20%" y="-20%" width="140%" height="140%">
+<feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f766e" flood-opacity="0.16"/>
+</filter>
+</defs>
+<style>
+text{font-family:system-ui,'Microsoft YaHei','PingFang SC',sans-serif}
+.tt{font-size:15px;font-weight:700;fill:#0f766e}
+.lb{font-size:14px;font-weight:600;fill:#334155}
+.sm{font-size:12px;fill:#64748b}
+.dt{font-size:10px;fill:#94a3b8}
+.nv{font-size:25px;font-weight:800;fill:#0f766e}
+.nl{font-size:12px;fill:#64748b}
+.wn{font-size:13px;font-weight:700;fill:#fff}
+</style>
+<rect width="720" height="540" fill="url(#bg)"/>
+<rect width="720" height="7" fill="#0f766e"/>
+<rect x="34" y="30" width="188" height="30" rx="15" fill="#fff" fill-opacity="0.85"/>
+<text x="50" y="50" class="tt">09 · 多窗口 / 并发写</text>
+
+<text x="54" y="126" class="lb">多个写入方</text>
+<rect x="54" y="142" width="132" height="44" rx="8" fill="#fff" stroke="#0f766e" stroke-width="2"/>
+<text x="120" y="170" class="sm" text-anchor="middle">BRAIN</text>
+<rect x="54" y="196" width="132" height="44" rx="8" fill="#fff" stroke="#0f766e" stroke-width="2"/>
+<text x="120" y="224" class="sm" text-anchor="middle">WB</text>
+<rect x="54" y="250" width="132" height="44" rx="8" fill="#fff" stroke="#0f766e" stroke-width="2"/>
+<text x="120" y="278" class="sm" text-anchor="middle">自媒体</text>
+<line x1="188" y1="196" x2="226" y2="216" stroke="#0f766e" stroke-width="2.5" marker-end="url(#ar)"/>
+<line x1="188" y1="218" x2="226" y2="226" stroke="#0f766e" stroke-width="2.5" marker-end="url(#ar)"/>
+<line x1="188" y1="272" x2="226" y2="238" stroke="#0f766e" stroke-width="2.5" marker-end="url(#ar)"/>
+<text x="272" y="126" class="lb" text-anchor="middle">队列</text>
+<rect x="228" y="152" width="88" height="40" rx="7" fill="#0f766e"/>
+<rect x="228" y="202" width="88" height="40" rx="7" fill="#14b8a6"/>
+<rect x="228" y="252" width="88" height="40" rx="7" fill="#5eead4"/>
+<text x="272" y="322" class="dt" text-anchor="middle">顺序消费</text>
+<line x1="318" y1="222" x2="368" y2="222" stroke="#0f766e" stroke-width="3" marker-end="url(#ar)"/>
+<circle cx="430" cy="222" r="58" fill="#0f766e" filter="url(#sh)"/>
+<text x="430" y="216" class="wn" text-anchor="middle" style="font-size:15px">单写者</text>
+<text x="430" y="238" class="dt" text-anchor="middle" fill="#d5f5f0">物理唯一</text>
+<line x1="490" y1="222" x2="538" y2="222" stroke="#0f766e" stroke-width="3" marker-end="url(#ar)"/>
+<text x="622" y="150" class="lb" text-anchor="middle">vault 仓库</text>
+<ellipse cx="622" cy="192" rx="52" ry="16" fill="#0f766e"/>
+<path d="M570 192 L570 268 A52 16 0 0 0 674 268 L674 192 Z" fill="#14b8a6"/>
+<ellipse cx="622" cy="268" rx="52" ry="16" fill="#0f766e"/>
+<path d="M570 222 A52 16 0 0 0 674 222" fill="none" stroke="#0f766e" stroke-width="2"/>
+<text x="622" y="322" class="sm" text-anchor="middle">git commit + 索引</text>
+
+<line x1="34" y1="456" x2="686" y2="456" stroke="#cbd5e1" stroke-width="1"/>
+<text x="128" y="495" class="nv" text-anchor="middle">1</text>
+<text x="128" y="518" class="nl" text-anchor="middle">物理写者</text>
+<text x="360" y="495" class="nv" text-anchor="middle">0</text>
+<text x="360" y="518" class="nl" text-anchor="middle">悬空 commit</text>
+<text x="592" y="495" class="nv" text-anchor="middle">队列</text>
+<text x="592" y="518" class="nl" text-anchor="middle">替代文件锁</text>
+</svg>

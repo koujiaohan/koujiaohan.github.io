@@ -30,7 +30,7 @@
   <div class="breadcrumb"><a href="../index.html">首页</a> / 项目笔记</div>
   <h1>用 AI Agent 合成纯编程化视频</h1>
   <div class="meta"><span>2026-07 · AI Agent / Remotion / 视频生产 · 零成本</span><span>约 7 分钟</span></div>
-  <img class="article-hero reveal" src="../assets/img/robot-thinking.webp" alt="AI 视频文章配图" loading="lazy">
+  <img class="article-hero reveal" src="../assets/img/p-video-factory.svg" alt="AI 视频文章配图" loading="lazy">
 
   <h2 id="s1"><span class="num">01</span>为什么做"纯编程化"视频</h2>
   <p class="lead">传统剪辑靠人手：卡点、字幕、动效全在剪辑软件里一点一点拖，效率和一致性都不可控，批量更是不可能。我换了个思路——<strong>把视频当代码生成</strong>：用 <a href="https://www.remotion.dev">Remotion</a>（React 写视频）从模板出片，再用两个 AI Agent 的免费额度调大模型辅助我完成全流程。结果是一条<strong>完全由代码驱动、零人工剪辑</strong>的编程类视频。</p>
@@ -109,7 +109,7 @@ window.addEventListener('scroll',function(){
 var revObs=new IntersectionObserver(function(es){
   es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');revObs.unobserve(e.target)}});
 },{threshold:.05,rootMargin:'0px 0px -30px 0px'});
-document.querySelectorAll('.article h2,.metrics,.code,.callout,.figure,.article-figure,.table-wrap').forEach(function(el){el.classList.add('reveal');revObs.observe(el)});
+document.querySelectorAll('.article h2,.article-hero,.metrics,.code,.callout,.figure,.article-figure,.table-wrap').forEach(function(el){el.classList.add('reveal');revObs.observe(el)});
 var tocLinks=[].slice.call(document.querySelectorAll('.toc a'));
 if(tocLinks.length){
   var heads=[].slice.call(document.querySelectorAll('.article h2[id]'));

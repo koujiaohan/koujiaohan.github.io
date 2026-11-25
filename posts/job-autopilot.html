@@ -30,7 +30,7 @@
   <div class="breadcrumb"><a href="../index.html">首页</a> / 项目笔记</div>
   <h1>求职自动化工作流：把「找工作」做成一条可核验的流水线</h1>
   <div class="meta"><span>2026-11 · Python / 数据工程 · 自动化 / LLM 应用</span><span>约 7 分钟</span></div>
-  <img class="article-hero reveal" src="../assets/img/robot-thinking.webp" alt="job-autopilot 配图" loading="lazy">
+  <img class="article-hero reveal" src="../assets/img/p-job-autopilot.svg" alt="job-autopilot 配图" loading="lazy">
 
   <p class="lead">找工作本质是信息筛选：几十个平台、几百个岗位、重复地看 JD 判断「这个值不值得投」。我把这件事做成了一条日更无人值守的流水线——三源抓取 → 规则筛 → 打分 → 话术生成 → SQLite 入库 → Flask 看板，单次跑完约 2.5 分钟处理 400+ 岗位。</p>
   <div class="metrics">
@@ -126,7 +126,7 @@ window.addEventListener('scroll',function(){
 var revObs=new IntersectionObserver(function(es){
   es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');revObs.unobserve(e.target)}});
 },{threshold:.05,rootMargin:'0px 0px -30px 0px'});
-document.querySelectorAll('.article h2,.metrics,.code,.callout,.figure,.article-figure,.table-wrap').forEach(function(el){el.classList.add('reveal');revObs.observe(el)});
+document.querySelectorAll('.article h2,.article-hero,.metrics,.code,.callout,.figure,.article-figure,.table-wrap').forEach(function(el){el.classList.add('reveal');revObs.observe(el)});
 var tocLinks=[].slice.call(document.querySelectorAll('.toc a'));
 if(tocLinks.length){
   var heads=[].slice.call(document.querySelectorAll('.article h2[id]'));

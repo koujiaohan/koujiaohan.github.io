@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 540" width="720" height="540">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#eef2ff"/><stop offset="1" stop-color="#e0e7ff"/>
+</linearGradient>
+<marker id="ar" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+<path d="M0,0 L0,6 L9,3 z" fill="#4f46e5"/>
+</marker>
+<filter id="sh" x="-20%" y="-20%" width="140%" height="140%">
+<feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#4f46e5" flood-opacity="0.16"/>
+</filter>
+</defs>
+<style>
+text{font-family:system-ui,'Microsoft YaHei','PingFang SC',sans-serif}
+.tt{font-size:15px;font-weight:700;fill:#4f46e5}
+.lb{font-size:14px;font-weight:600;fill:#334155}
+.sm{font-size:12px;fill:#64748b}
+.dt{font-size:10px;fill:#94a3b8}
+.nv{font-size:25px;font-weight:800;fill:#4f46e5}
+.nl{font-size:12px;fill:#64748b}
+.wn{font-size:13px;font-weight:700;fill:#fff}
+</style>
+<rect width="720" height="540" fill="url(#bg)"/>
+<rect width="720" height="7" fill="#4f46e5"/>
+<rect x="34" y="30" width="221" height="30" rx="15" fill="#fff" fill-opacity="0.85"/>
+<text x="50" y="50" class="tt">02 · Python / 求职自动化</text>
+
+<text x="56" y="126" class="lb">多平台岗位</text>
+<rect x="56" y="142" width="124" height="44" rx="8" fill="#fff" stroke="#4f46e5" stroke-width="2"/>
+<text x="118" y="170" class="sm" text-anchor="middle">BOSS / 智联</text>
+<rect x="56" y="194" width="124" height="44" rx="8" fill="#fff" stroke="#4f46e5" stroke-width="2"/>
+<text x="118" y="222" class="sm" text-anchor="middle">猎聘 / 51job</text>
+<rect x="56" y="246" width="124" height="44" rx="8" fill="#fff" stroke="#4f46e5" stroke-width="2"/>
+<text x="118" y="274" class="sm" text-anchor="middle">实习僧</text>
+<line x1="182" y1="218" x2="242" y2="218" stroke="#4f46e5" stroke-width="3" marker-end="url(#ar)"/>
+<path d="M248 138 L398 138 L350 222 L350 282 L298 302 L298 222 Z" fill="#fff" stroke="#4f46e5" stroke-width="3" filter="url(#sh)"/>
+<text x="323" y="186" class="lb" text-anchor="middle">规则筛</text>
+<text x="323" y="210" class="sm" text-anchor="middle">+ 项目打分</text>
+<line x1="400" y1="218" x2="462" y2="218" stroke="#4f46e5" stroke-width="3" marker-end="url(#ar)"/>
+<text x="470" y="126" class="lb">可核验看板</text>
+<rect x="470" y="144" width="192" height="12" rx="6" fill="#c7d2fe"/><rect x="470" y="144" width="162" height="12" rx="6" fill="#4f46e5"/>
+<rect x="470" y="174" width="192" height="12" rx="6" fill="#c7d2fe"/><rect x="470" y="174" width="122" height="12" rx="6" fill="#6366f1"/>
+<rect x="470" y="204" width="192" height="12" rx="6" fill="#c7d2fe"/><rect x="470" y="204" width="80" height="12" rx="6" fill="#818cf8"/>
+<rect x="470" y="234" width="192" height="12" rx="6" fill="#c7d2fe"/><rect x="470" y="234" width="46" height="12" rx="6" fill="#a5b4fc"/>
+<text x="470" y="282" class="sm">覆盖率 vs LLM 分数 → 戳穿虚高</text>
+
+<line x1="34" y1="456" x2="686" y2="456" stroke="#cbd5e1" stroke-width="1"/>
+<text x="128" y="495" class="nv" text-anchor="middle">400+</text>
+<text x="128" y="518" class="nl" text-anchor="middle">岗位 / 单次</text>
+<text x="360" y="495" class="nv" text-anchor="middle">2.5 min</text>
+<text x="360" y="518" class="nl" text-anchor="middle">单次跑完</text>
+<text x="592" y="495" class="nv" text-anchor="middle">0</text>
+<text x="592" y="518" class="nl" text-anchor="middle">Top40 命中时 LLM</text>
+</svg>
