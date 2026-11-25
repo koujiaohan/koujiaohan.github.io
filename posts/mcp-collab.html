@@ -9,26 +9,54 @@
 <meta property="og:description" content="用 tool 作为 agent 间统一接口，实现多 agent 群组协作。">
 <meta property="og:type" content="article">
 <link rel="stylesheet" href="../assets/style.css">
+<script>try{var t=localStorage.getItem('xy-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
-<article>
+<nav class="site-nav">
+  <div class="nav-inner">
+    <a class="brand" href="../index.html"><span class="brand-mark">XY</span><span>邢宇的技术博客</span></a>
+    <div class="nav-links">
+      <a class="nav-link" href="../index.html#about">关于</a>
+      <a class="nav-link" href="../index.html#posts">文章</a>
+      <a class="nav-link" href="https://github.com/koujiaohan" target="_blank" rel="noopener">GitHub ↗</a>
+      <button class="nav-icon" id="themeBtn" title="切换深浅主题" aria-label="切换深浅主题">◐</button>
+    </div>
+  </div>
+</nav>
+<div class="progress" id="progress"></div>
+
+<div class="article-wrap">
+<article class="article">
+  <div class="breadcrumb"><a href="../index.html">首页</a> / 项目笔记</div>
   <h1>用 MCP 打通多 agent 协作：group chat 工具集设计</h1>
-  <div class="meta">2026-07 · MCP · 多 Agent 协作</div>
+  <div class="meta"><span>2026-07 · MCP · 多 Agent 协作</span><span>约 7 分钟</span></div>
 
-  <h2>agent 之间到底怎么互相调用</h2>
-  <p>单 agent 好办，多个 agent 协同时第一个问题就是：它们怎么通信？<a href="https://modelcontextprotocol.io">MCP（Model Context Protocol）</a> 给出的答案很干净——<strong>把所有能力封装成标准 tool，agent 通过 <code>tools/call</code> 互相驱动</strong>。tool 就是 agent 之间统一的「动词」。</p>
+  <h2 id="s1"><span class="num">01</span>agent 之间到底怎么互相调用</h2>
+  <p class="lead">单 agent 好办，多个 agent 协同时第一个问题就是：它们怎么通信？<a href="https://modelcontextprotocol.io">MCP（Model Context Protocol）</a> 给出的答案很干净——<strong>把所有能力封装成标准 tool，agent 通过 <code>tools/call</code> 互相驱动</strong>。tool 就是 agent 之间统一的「动词」。</p>
+  <div class="metrics">
+    <div class="metric"><span class="n">3 件套</span><span class="l">name/desc/schema</span></div>
+    <div class="metric"><span class="n">1 条</span><span class="l">统一接口</span></div>
+    <div class="metric"><span class="n">3 个</span><span class="l">group chat 工具</span></div>
+    <div class="metric"><span class="n">stdio/SSE</span><span class="l">生产传输</span></div>
+  </div>
 
-  <h2>核心：tool 作为统一接口</h2>
+
+  <h2 id="s2"><span class="num">02</span>核心：tool 作为统一接口</h2>
   <p>一个 MCP tool 有三件套：<code>name</code> / <code>description</code> / <code>input_schema</code>。下面这组 group chat 工具集（来自 <a href="https://github.com/koujiaohan/multi-agent-mcp-demo">multi-agent-mcp-demo</a>）就让多个 agent 能像在群里聊天一样协作：</p>
-  <pre><code>TOOLS = {
+  <div class="code">
+<div class="code-head"><i></i><i></i><i></i><span class="lang">code</span></div>
+<pre><code>TOOLS = {
     "group_join":   {"name": "group_join",   "description": "让某 agent 加入协作群组", ...},
     "group_say":    {"name": "group_say",    "description": "向群组广播消息", ...},
     "group_listen": {"name": "group_listen", "description": "取回某 agent 收件箱消息", ...},
 }</code></pre>
+</div>
 
-  <h2>调度器 + 消息总线</h2>
+  <h2 id="s3"><span class="num">03</span>调度器 + 消息总线</h2>
   <p>把工具接到一个调度器，背后用一个消息总线在 agent 间传上下文：</p>
-  <pre><code>class MCPServer:
+  <div class="code">
+<div class="code-head"><i></i><i></i><i></i><span class="lang">code</span></div>
+<pre><code>class MCPServer:
     def call_tool(self, name, arguments):
         # 对应 MCP JSON-RPC 的 tools/call
         return self._handlers[name](arguments)
@@ -38,6 +66,7 @@ class GroupBus:
         for member in self.groups[group]:
             if member != agent:
                 self.inbox[member].append({"from": agent, "text": text})</code></pre>
+</div>
 
   <figure class="figure">
     <svg viewBox="0 0 680 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="两个 agent 经 GroupBus 协作的时序图">
@@ -67,15 +96,20 @@ class GroupBus:
   </figure>
 
   <p>跑起来就是两个 agent 在同一个群组里交接：</p>
-  <pre><code>server.call_tool("group_join", {"group": "research", "agent": "AgentA"})
+  <div class="code">
+<div class="code-head"><i></i><i></i><i></i><span class="lang">code</span></div>
+<pre><code>server.call_tool("group_join", {"group": "research", "agent": "AgentA"})
 server.call_tool("group_say",  {"group": "research", "agent": "AgentA",
                                 "text": "我找到三篇相关论文，稍后同步"})
 msgs = server.call_tool("group_listen", {"agent": "AgentB"})
 # AgentB 收到 AgentA 的消息</code></pre>
+</div>
 
-  <h2>怎么换成真实 MCP</h2>
+  <h2 id="s4"><span class="num">04</span>怎么换成真实 MCP</h2>
   <p>演示用 in-process 总线，生产环境把传输换成官方 SDK 的 stdio / SSE 即可，<strong>总线与工具逻辑原样复用</strong>：</p>
-  <pre><code>from mcp.server.lowlevel import Server
+  <div class="code">
+<div class="code-head"><i></i><i></i><i></i><span class="lang">code</span></div>
+<pre><code>from mcp.server.lowlevel import Server
 import mcp_server
 
 app = Server("multi-agent-demo")
@@ -87,10 +121,39 @@ async def list_tools():
 @app.call_tool()
 async def call_tool(name, arguments):
     return mcp_server.MCPServer().call_tool(name, arguments)</code></pre>
+</div>
 
-  <blockquote><strong>一句话价值：</strong>这就是我简历里「搭建 MCP Server 打通 Cursor / CodeBuddy / Trae 多 agent 协作链路」的简化公开版——核心思想就一条：<strong>用标准化 tool 替代私有接口，agent 才能真正即插即用</strong>。</blockquote>
+  
+  <h2 id="s5"><span class="num">05</span>从 demo 到生产：换传输不换逻辑</h2>
+  <p>这套 demo 最有意思的地方是它的分层：<code>GroupBus</code> 负责消息投递，<code>MCPServer</code> 负责工具路由，两者之间靠 <code>call_tool</code> 这个统一动词衔接。这意味着从 in-process 总线换成真实 MCP 的 stdio / SSE 传输时，工具定义和业务逻辑一行都不用改——换的只是「消息怎么送到」，不是「送到之后干什么」。</p>
+  <p>这就是标准化接口的回报。私有接口你得为每个新 agent 写一套适配；统一 tool schema 之后，新 agent 只要认识 <code>tools/call</code> 就能即插即用。我做这个 demo 的收获不是「学会了 MCP 协议」，而是<strong>确认了「接口标准化」这件事在多 agent 系统里的杠杆有多大</strong>——它把 N×N 的适配问题压成了 N 个插件。</p>
 
-  <a class="back" href="../index.html">← 返回首页</a>
+  <div class="callout"><span class="callout-label">一句话价值</span><p>这就是我简历里「搭建 MCP Server 打通 Cursor / CodeBuddy / Trae 多 agent 协作链路」的简化公开版——核心思想就一条：<strong>用标准化 tool 替代私有接口，agent 才能真正即插即用</strong>。</p></div>
+
+  <div class="article-end"><a class="back" href="../index.html">← 返回全部文章</a></div>
 </article>
+<aside class="toc"><div class="toc-box">
+<div class="toc-title">本文目录</div>
+<a href="#s1">01 agent 之间到底怎么互相调用</a>
+<a href="#s2">02 核心：tool 作为统一接口</a>
+<a href="#s3">03 调度器 + 消息总线</a>
+<a href="#s4">04 怎么换成真实 MCP</a>
+  <a href="#s5">05 从 demo 到生产：换传输不换逻辑</a>
+</div></aside>
+</div>
+<footer class="footer">
+  <div>© 2026 邢宇 · <a href="https://github.com/koujiaohan">GitHub</a> · <a href="../index.html">博客</a></div>
+  <div class="fmark">built with vanilla html / css / js · no framework</div>
+</footer>
+<script>
+document.getElementById('themeBtn').addEventListener('click',function(){
+  var cur=document.documentElement.dataset.theme==='dark'?'light':'dark';
+  document.documentElement.dataset.theme=cur;try{localStorage.setItem('xy-theme',cur)}catch(e){}
+});
+window.addEventListener('scroll',function(){
+  var h=document.documentElement.scrollHeight-window.innerHeight;
+  document.getElementById('progress').style.width=(h>0?window.scrollY/h*100:0)+'%';
+},{passive:true});
+</script>
 </body>
 </html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>220 条视频自动进知识库 · 邢宇</title>
+<meta name="description" content="一条本地 GPU 内容摄取流水线：Playwright 抓取、ffmpeg 抽音、faster-whisper 转写、误识分级纠错、结构化落盘，220 条视频沉淀成 1119 篇笔记。">
+<meta property="og:title" content="220 条视频自动进知识库：一条本地 GPU 摄取流水线">
+<meta property="og:description" content="从抓取到落盘的五步链路，以及 TF-IDF 关联、七维质检这些让知识库真正可用的细节。">
+<meta property="og:type" content="article">
+<link rel="stylesheet" href="../assets/style.css">
+<script>try{var t=localStorage.getItem('xy-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<nav class="site-nav">
+  <div class="nav-inner">
+    <a class="brand" href="../index.html"><span class="brand-mark">XY</span><span>邢宇的技术博客</span></a>
+    <div class="nav-links">
+      <a class="nav-link" href="../index.html#about">关于</a>
+      <a class="nav-link" href="../index.html#posts">文章</a>
+      <a class="nav-link" href="https://github.com/koujiaohan" target="_blank" rel="noopener">GitHub ↗</a>
+      <button class="nav-icon" id="themeBtn" title="切换深浅主题" aria-label="切换深浅主题">◐</button>
+    </div>
+  </div>
+</nav>
+<div class="progress" id="progress"></div>
+
+<div class="article-wrap">
+<article class="article">
+  <div class="breadcrumb"><a href="../index.html">首页</a> / 项目笔记 / 数据工程</div>
+  <h1>220 条视频自动进知识库：一条本地 GPU 摄取流水线</h1>
+  <div class="meta"><span>2026-07 · 至今</span><span>Playwright / ffmpeg / faster-whisper</span><span>约 8 分钟</span></div>
+
+  <p class="lead">知识库最难的不是「存」，是「持续地存对」。我给自己定了一条无人值守的链路：看到一条值得记的视频，丢进去，剩下的抓取、抽音、转写、纠错、落盘全部自动跑完。跑到今天是 <strong>220 条视频、1119 篇 Markdown</strong>，日更不用我管。</p>
+
+  <div class="metrics">
+    <div class="metric"><span class="n">220</span><span class="l">条视频已摄取</span></div>
+    <div class="metric"><span class="n">1119</span><span class="l">篇知识库笔记</span></div>
+    <div class="metric"><span class="n">7 维</span><span class="l">质检脚本维度</span></div>
+    <div class="metric"><span class="n">0</span><span class="l">断链 / 孤页残留</span></div>
+  </div>
+
+  <h2 id="s1"><span class="num">01</span>为什么必须全自动</h2>
+  <p>一开始我是手动做的：看到好视频，复制链接，开网页听，边听边记。问题很快暴露——<strong>手动的东西一定会有积压</strong>。攒到二三十条没处理，就再也不想碰了。而积压的知识库跟没有知识库没区别，因为你需要的时候根本想不起来哪条讲过。</p>
+  <p>所以目标从「记下来」改成「<strong>丢进去就不用管</strong>」。这决定了整条链路的每个环节都必须能失败重试、能跳过坏数据、能在没人盯着的情况下继续往下跑。任何一步要我手动确认，链条就断了。</p>
+
+  <h2 id="s2"><span class="num">02</span>五步链路：从链接到笔记</h2>
+  <p>整条管道拆成五个各司其职的阶段，中间用文件和一个 SQLite 索引衔接。每一步都能单独重跑——这点很重要，转写挂了不用从头抓一遍视频。</p>
+  <ol class="steps">
+    <li><strong>抓取</strong>：Playwright 拿视频页面元数据与内容，短链编号解析成真实地址，落一条原始记录。</li>
+    <li><strong>抽音</strong>：ffmpeg 把音视频统一转成 16k 单声道 wav，这是 whisper 系列模型的标准输入。</li>
+    <li><strong>转写</strong>：faster-whisper large-v3 在本地 GPU 上解码，带时间戳的逐段文本。</li>
+    <li><strong>纠错</strong>：对转写误字做分级处理——高置信的术语直接改，拿不准的加注释标出「待确认」，不静默扩散错误。</li>
+    <li><strong>结构化落盘</strong>：按固定模板写成 Markdown，补 frontmatter、标签、来源链接，进 vault。</li>
+  </ol>
+
+  <div class="callout"><span class="callout-label">设计原则</span><p>纠错那一步我特意没做成「全自动改完」。转写错误分两种：术语类的（比如产品名、人名）有确定答案，可以自动改；语义类的拿不准就不硬改，加一个待确认注释。<strong>宁可留个标记，也不能让错误看起来像正确。</strong></p></div>
+
+  <h2 id="s3"><span class="num">03</span>让笔记能找到彼此：TF-IDF + SQLite</h2>
+  <p>存进去只是第一步。1119 篇笔记如果互相不关联，就是一堆孤岛——你搜一个概念，找不到它跟另外五篇的关系。我加了一层关联织网，而且刻意<strong>不引入外部向量库</strong>：用 TF-IDF 算文本相似度，SQLite 存关联关系，零额外依赖。</p>
+  <p>这里有个真实的调参过程。一开始相似度阈值设 0.08，织出来的关联有 <strong>66 条</strong>，但点进去一看，很多是弱关联——两篇其实没关系，就因为共用几个高频词被连上了。把阈值提到 0.15，关联数降到 <strong>51 条</strong>，但质量完全不同：弱关联和断链都归零了。<strong>少而准的关联，比多而糊的关联有用得多。</strong></p>
+  <div class="code">
+    <div class="code-head"><i></i><i></i><i></i><span class="lang">python · 关联织网思路</span></div>
+<pre><code># 思路示意：TF-IDF 相似度 → 阈值过滤 → 写关联
+vecs = fit_tf_idf(all_notes)          # 零外部向量库依赖
+for note in notes:
+    sims = cosine_sim(vecs[note], vecs)   # 与全库比对
+    for other, score in sims:
+        if score &gt;= 0.15:                  # 0.08 → 0.15，宁缺毋滥
+            save_link(note, other, score)  # 关联落 SQLite
+# 结果：关联 66 → 51，弱关联与断链归零</code></pre>
+  </div>
+
+  <h2 id="s4"><span class="num">04</span>七维质检：给数据装个看门狗</h2>
+  <p>自动跑的东西最怕「悄悄坏掉」——某天开始转写全失败，但脚本返回 0，你以为一切正常。所以我写了个七维质检脚本，每次跑完扫一遍全库：</p>
+  <ul>
+    <li>断链（笔记里的链接指向不存在的目标）</li>
+    <li>孤页（没有任何关联、也没被索引的笔记）</li>
+    <li>空笔记（只有标题没内容）</li>
+    <li>缺 frontmatter（模板字段不完整）</li>
+    <li>陈旧（超过设定时间没更新且无来源）</li>
+    <li>异常（内容明显不合格式）</li>
+    <li>未入索引（文件存在但 SQLite 里没有）</li>
+  </ul>
+  <p>阶段性跑下来，除 1 条无害项外<strong>全部归零</strong>。这东西就像嵌入式里的看门狗：平时你不觉得它有用，但它保证系统不会在没人看见的地方慢慢烂掉。</p>
+
+  <h2 id="s5"><span class="num">05</span>多 agent 分工与串行入库</h2>
+  <p>链路里的角色后来拆给了不同的 agent：抓取、转写纠错、审校各管一摊。但这里有个多 agent 的经典坑——它们都要往同一个 vault 写，并发写会把彼此的 git commit 挤成悬空（这篇专门写过：<a href="vault-concurrent-write.html">队列 + 单写者</a>）。我的做法是让 agent 只把写请求投进队列，由唯一写者串行入库。<strong>能力可以并行，共享状态的写入必须串行。</strong></p>
+
+  <blockquote><strong>一句话价值：</strong>这条流水线真正沉淀下来的不是「转写快」，而是<strong>把一件需要持续做的事，拆成可以失败、可以重跑、可以自检的环节</strong>。220 条视频只是结果，那套「丢进去就不用管」的机制才是能复用的东西。</blockquote>
+
+  <div class="article-end"><a class="back" href="../index.html">← 返回全部文章</a></div>
+</article>
+
+<aside class="toc"><div class="toc-box">
+  <div class="toc-title">本文目录</div>
+  <a href="#s1">01 为什么必须全自动</a>
+  <a href="#s2">02 五步链路</a>
+  <a href="#s3">03 TF-IDF 关联织网</a>
+  <a href="#s4">04 七维质检</a>
+  <a href="#s5">05 多 agent 串行入库</a>
+</div></aside>
+</div>
+
+<footer class="footer">
+  <div>© 2026 邢宇 · <a href="https://github.com/koujiaohan">GitHub</a> · <a href="../index.html">博客</a></div>
+  <div class="fmark">built with vanilla html / css / js · no framework</div>
+</footer>
+<script>
+document.getElementById('themeBtn').addEventListener('click',function(){
+  var cur=document.documentElement.dataset.theme==='dark'?'light':'dark';
+  document.documentElement.dataset.theme=cur;try{localStorage.setItem('xy-theme',cur)}catch(e){}
+});
+window.addEventListener('scroll',function(){
+  var h=document.documentElement.scrollHeight-window.innerHeight;
+  document.getElementById('progress').style.width=(h>0?window.scrollY/h*100:0)+'%';
+},{passive:true});
+</script>
+</body>
+</html>

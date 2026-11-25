@@ -9,17 +9,40 @@
 <meta property="og:description" content="写稿 → 去味质检 → dry-run 双关卡 → 发草稿箱 → 人工群发。自动化边界画在哪里，比自动化本身更重要。">
 <meta property="og:type" content="article">
 <link rel="stylesheet" href="../assets/style.css">
+<script>try{var t=localStorage.getItem('xy-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
-<article>
+<nav class="site-nav">
+  <div class="nav-inner">
+    <a class="brand" href="../index.html"><span class="brand-mark">XY</span><span>邢宇的技术博客</span></a>
+    <div class="nav-links">
+      <a class="nav-link" href="../index.html#about">关于</a>
+      <a class="nav-link" href="../index.html#posts">文章</a>
+      <a class="nav-link" href="https://github.com/koujiaohan" target="_blank" rel="noopener">GitHub ↗</a>
+      <button class="nav-icon" id="themeBtn" title="切换深浅主题" aria-label="切换深浅主题">◐</button>
+    </div>
+  </div>
+</nav>
+<div class="progress" id="progress"></div>
+
+<div class="article-wrap">
+<article class="article">
+  <div class="breadcrumb"><a href="../index.html">首页</a> / 项目笔记</div>
   <h1>公众号自动发布：把稿子送到草稿箱，最后一步留给人</h1>
-  <div class="meta">2026-11 · 内容自动化 · 工作流 / 人工闸门</div>
+  <div class="meta"><span>2026-11 · 内容自动化 · 工作流 / 人工闸门</span><span>约 7 分钟</span></div>
 
-  <p>公众号和知乎看起来都是「发文章」，但自动化程度完全不同：公众号有官方 API，能把草稿直接推进草稿箱；知乎个人号不开放发布 API，agent 只能当「内容总编」把三件套（标题/正文/封面）交给人复制。这个差异决定了两条流水线该在哪一步停下来。</p>
+  <p class="lead">公众号和知乎看起来都是「发文章」，但自动化程度完全不同：公众号有官方 API，能把草稿直接推进草稿箱；知乎个人号不开放发布 API，agent 只能当「内容总编」把三件套（标题/正文/封面）交给人复制。这个差异决定了两条流水线该在哪一步停下来。</p>
+  <div class="metrics">
+    <div class="metric"><span class="n">5 步</span><span class="l">标准发布流程</span></div>
+    <div class="metric"><span class="n">2 关</span><span class="l">dry-run 校验</span></div>
+    <div class="metric"><span class="n">0</span><span class="l">ERROR 才准发</span></div>
+    <div class="metric"><span class="n">人</span><span class="l">最后群发拍板</span></div>
+  </div>
 
-  <h2>核心边界：agent 发草稿箱，人点群发</h2>
+
+  <h2 id="s1"><span class="num">01</span>核心边界：agent 发草稿箱，人点群发</h2>
   <p>我把公众号这条流程定成五个标准动作，边界卡死在第四步和第五步之间：</p>
-  <table>
+  <div class="table-wrap"><table>
     <thead><tr><th>步骤</th><th>谁做</th><th>做什么</th></tr></thead>
     <tbody>
       <tr><td>1 写稿</td><td>agent</td><td>从真实素材库挖事件，按自嘲调性写，不杜撰数字</td></tr>
@@ -28,12 +51,14 @@
       <tr><td>4 发草稿箱</td><td>agent</td><td>走微信官方 API，真发到草稿箱（不是模拟登录）</td></tr>
       <tr><td><strong>5 群发</strong></td><td class="win"><strong>人</strong></td><td class="win"><strong>后台人工点，agent 绝不代点</strong></td></tr>
     </tbody>
-  </table>
+  </table></div>
   <p>为什么第五步必须留给人？群发是不可逆的对外动作——发出去就收不回，而且一次面向全部订阅者。这类「花销 / 群发 / 删库 / 改手写文档」的动作，我一律设成人工闸门，不是不信任自动化，而是<strong>后果不可逆的地方就该有个人拍板</strong>。</p>
 
-  <h2>dry-run 双关卡：ERROR 清零才准发</h2>
+  <h2 id="s2"><span class="num">02</span>dry-run 双关卡：ERROR 清零才准发</h2>
   <p>真正让这条流程可靠的，是第三步的 dry-run。它不真的发，只生成润色后的 HTML 并跑两道关卡检查：标点规范、禁用表述、结构问题等等。硬性规则是 <code>ERROR</code> 必须清零，才允许用 <code>--apply</code> 真发草稿箱。半角标点这类小问题单独降级处理，不阻塞主流程。</p>
-  <pre><code># 只生成 + 校验，不真发
+  <div class="code">
+<div class="code-head"><i></i><i></i><i></i><span class="lang">code</span></div>
+<pre><code># 只生成 + 校验，不真发
 python gzh_publish.py "文章.md" --dry-run
 
 # 双关卡 ERROR 清零后，真发草稿箱
@@ -41,6 +66,7 @@ python gzh_publish.py "文章.md" --apply
 
 # 自定义封面
 python gzh_publish.py "文章.md" --apply --cover "封面.png"</code></pre>
+</div>
   <p>这个「先 dry-run、再 apply」的模式，本质是把「不可逆操作」拆成「可预览 + 可确认」两步。它和我在求职流水线里用覆盖率校验 LLM、在小车项目里用示波器验证供电，是同一个原则的不同侧面：<strong>在真正生效之前，先拿一个可核验的中间态看一眼</strong>。</p>
 
   <figure class="figure">
@@ -71,12 +97,45 @@ python gzh_publish.py "文章.md" --apply --cover "封面.png"</code></pre>
     <figcaption>自动化的边界画在群发之前：不是做不到，是那一步不该由机器决定。</figcaption>
   </figure>
 
-  <h2>写稿：真实 > 漂亮</h2>
+  <h2 id="s3"><span class="num">03</span>写稿：真实 > 漂亮</h2>
   <p>流程里还有一条我坚持的规矩：写稿必须从真实事件库取材，自嘲语气和口头禅（「好家伙」「当场笑出声」）照原样保留，数字不能杜撰。AI 写内容最大的风险不是写得差，而是写得像那么回事却是编的。所以「去味」这步去掉的是 AI 腔，不是去掉真人味。</p>
 
-  <blockquote><strong>一句话价值：</strong>这条流水线把「自动化到什么程度」这个问题回答得很具体——能自动的都自动，但凡不可逆、对外、花钱的动作，一律在最后一步停下来交给人。边界画对了，自动化才敢放心用。</blockquote>
+  
+  <h2 id="s4"><span class="num">04</span>两条流水线的边界对照</h2>
+  <p>同一套「写稿—去味—校验」的逻辑，我复用到了知乎三件套上，但停下来的位置完全不同。公众号能走官方 API，所以第四步 agent 真能把稿子送进草稿箱，边界卡在群发之前；知乎个人号没有发布 API，agent 只能当「内容总编」，把标题、正文、封面三件套整理好交给人复制粘贴。</p>
+  <div class="table-wrap"><table><thead><tr><th>环节</th><th>公众号</th><th>知乎</th></tr></thead><tbody>
+  <tr><td>写稿 / 去味</td><td class="win">agent 自动</td><td class="win">agent 自动</td></tr>
+  <tr><td>dry-run 校验</td><td class="win">agent 自动</td><td class="win">agent 自动</td></tr>
+  <tr><td>送达草稿箱</td><td class="win">agent 走官方 API</td><td class="no">人手动复制</td></tr>
+  <tr><td>群发 / 发布</td><td class="no">人后台点</td><td class="no">人自己点</td></tr>
+  </tbody></table></div>
+  <p>技术能力其实一样，差别只在<strong>平台把哪一步的钥匙交给了你</strong>。边界感不是「我能不能做到」，而是「这一步交出去之后，后果可不可逆」。不可逆的地方，就留给人。</p>
 
-  <a class="back" href="../index.html">← 返回首页</a>
+  <div class="callout"><span class="callout-label">一句话价值</span><p>这条流水线把「自动化到什么程度」这个问题回答得很具体——能自动的都自动，但凡不可逆、对外、花钱的动作，一律在最后一步停下来交给人。边界画对了，自动化才敢放心用。</p></div>
+
+  <div class="article-end"><a class="back" href="../index.html">← 返回全部文章</a></div>
 </article>
+<aside class="toc"><div class="toc-box">
+<div class="toc-title">本文目录</div>
+<a href="#s1">01 核心边界：agent 发草稿箱，人点群发</a>
+<a href="#s2">02 dry-run 双关卡：ERROR 清零才准发</a>
+<a href="#s3">03 写稿：真实 > 漂亮</a>
+  <a href="#s4">04 两条流水线的边界对照</a>
+</div></aside>
+</div>
+<footer class="footer">
+  <div>© 2026 邢宇 · <a href="https://github.com/koujiaohan">GitHub</a> · <a href="../index.html">博客</a></div>
+  <div class="fmark">built with vanilla html / css / js · no framework</div>
+</footer>
+<script>
+document.getElementById('themeBtn').addEventListener('click',function(){
+  var cur=document.documentElement.dataset.theme==='dark'?'light':'dark';
+  document.documentElement.dataset.theme=cur;try{localStorage.setItem('xy-theme',cur)}catch(e){}
+});
+window.addEventListener('scroll',function(){
+  var h=document.documentElement.scrollHeight-window.innerHeight;
+  document.getElementById('progress').style.width=(h>0?window.scrollY/h*100:0)+'%';
+},{passive:true});
+</script>
 </body>
 </html>

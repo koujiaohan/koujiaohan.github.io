@@ -9,14 +9,37 @@
 <meta property="og:description" content="多 agent 窗口抢 HEAD 互相挤掉 commit，用写入队列 + 物理单写者彻底根治。">
 <meta property="og:type" content="article">
 <link rel="stylesheet" href="../assets/style.css">
+<script>try{var t=localStorage.getItem('xy-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
-<article>
-  <h1>多窗口并发写 vault 的根治：队列 + 单写者</h1>
-  <div class="meta">2026-07 · 多 Agent · 协作 / 并发</div>
+<nav class="site-nav">
+  <div class="nav-inner">
+    <a class="brand" href="../index.html"><span class="brand-mark">XY</span><span>邢宇的技术博客</span></a>
+    <div class="nav-links">
+      <a class="nav-link" href="../index.html#about">关于</a>
+      <a class="nav-link" href="../index.html#posts">文章</a>
+      <a class="nav-link" href="https://github.com/koujiaohan" target="_blank" rel="noopener">GitHub ↗</a>
+      <button class="nav-icon" id="themeBtn" title="切换深浅主题" aria-label="切换深浅主题">◐</button>
+    </div>
+  </div>
+</nav>
+<div class="progress" id="progress"></div>
 
-  <h2>一个不显眼但会咬人的坑</h2>
-  <p>我的第二大脑是 Obsidian vault，它本身就是一个 git 仓库。当我同时开着 BRAIN 窗口、WB 窗口、还有自媒体 / 审核 agent 时，它们都要往同一个 vault 里写笔记。问题是：<strong>git 仓库只允许一个写者安全推进 HEAD</strong>。两个进程几乎同时 <code>git commit</code>，后提交者基于旧 HEAD 推进，就把前者的 commit 挤成了悬空对象——你刚写进去的笔记，下一秒没了。</p>
+<div class="article-wrap">
+<article class="article">
+  <div class="breadcrumb"><a href="../index.html">首页</a> / 项目笔记</div>
+  <h1>多窗口并发写 vault 的根治：队列 + 单写者</h1>
+  <div class="meta"><span>2026-07 · 多 Agent · 协作 / 并发</span><span>约 7 分钟</span></div>
+
+  <h2 id="s1"><span class="num">01</span>一个不显眼但会咬人的坑</h2>
+  <p class="lead">我的第二大脑是 Obsidian vault，它本身就是一个 git 仓库。当我同时开着 BRAIN 窗口、WB 窗口、还有自媒体 / 审核 agent 时，它们都要往同一个 vault 里写笔记。问题是：<strong>git 仓库只允许一个写者安全推进 HEAD</strong>。两个进程几乎同时 <code>git commit</code>，后提交者基于旧 HEAD 推进，就把前者的 commit 挤成了悬空对象——你刚写进去的笔记，下一秒没了。</p>
+  <div class="metrics">
+    <div class="metric"><span class="n">1</span><span class="l">物理写者</span></div>
+    <div class="metric"><span class="n">0</span><span class="l">悬空 commit</span></div>
+    <div class="metric"><span class="n">3 条</span><span class="l">代码硬红线</span></div>
+    <div class="metric"><span class="n">自动</span><span class="l">下轮消费队列</span></div>
+  </div>
+
   <p>这不是偶发 bug，是并发写同一 git 仓库的<strong>必然冲突</strong>。笔记越写越多，丢得越频繁，直到某天发现一篇重要的复盘凭空消失。</p>
 
   <figure class="figure">
@@ -47,12 +70,14 @@
     <figcaption>两个窗口基于同一旧 HEAD 提交，后提交者把前者的 commit 变成悬空对象。</figcaption>
   </figure>
 
-  <h2>核心心法：物理单写者</h2>
+  <h2 id="s2"><span class="num">02</span>核心心法：物理单写者</h2>
   <p>解法一句话：<strong>整个系统里，只有一个进程能碰 vault 的文件和 git</strong>。其它 agent 不直接写文件，只把「写请求」丢进一个普通目录（纯 JSON，无锁竞争），由唯一写者串行消费、写文件、<code>commit + 重建索引</code>。</p>
   <p>为什么不让「常驻 daemon」独立跑、别的窗口也直接 commit？那样又回到<strong>双写者</strong>——daemon 提交时别的窗口也在提交，并发回潮。必须保证物理上只有一个进程动 git。</p>
 
-  <h2>架构：队列 + 单写者</h2>
-  <pre><code>[ BRAIN ] [ 自媒体 agent ] [ 审核 agent ] …其它窗口
+  <h2 id="s3"><span class="num">03</span>架构：队列 + 单写者</h2>
+  <div class="code">
+<div class="code-head"><i></i><i></i><i></i><span class="lang">code</span></div>
+<pre><code>[ BRAIN ] [ 自媒体 agent ] [ 审核 agent ] …其它窗口
    │         只投 JSON 写请求（不碰文件/git）
    ▼
 vault_write_queue/   ← 普通目录，纯 JSON
@@ -61,10 +86,13 @@ vault_write_queue/   ← 普通目录，纯 JSON
 vault_inbox_daemon   ← 唯一写者：写文件 + commit + 重建索引
    ▼
 Obsidian vault (git)</code></pre>
+</div>
 
-  <h2>接入方怎么用</h2>
+  <h2 id="s4"><span class="num">04</span>接入方怎么用</h2>
   <p>任何 agent 想写 vault，把请求投进队列即可，不必自己碰 git：</p>
-  <pre><code># 方式 A：直接调命令（推荐）
+  <div class="code">
+<div class="code-head"><i></i><i></i><i></i><span class="lang">code</span></div>
+<pre><code># 方式 A：直接调命令（推荐）
 python vault_inbox_daemon.py --enqueue \
   --target "20-项目/WorldQuant-BRAIN/xxx.md" \
   --action write --content "..." \
@@ -72,9 +100,10 @@ python vault_inbox_daemon.py --enqueue \
 
 # 投完让唯一写者入库
 python vault_inbox_daemon.py --once</code></pre>
+</div>
   <p>或方式 B：丢一个 JSON 到 <code>vault_write_queue/req-xxx.json</code>（字段 <code>target/action/content/source/commit_msg</code>），同样用 <code>--once</code> flush。WB 侧入库入口每次入库会自动消费队列，所以别的窗口投完调一次 <code>--once</code> 就消化掉了。</p>
 
-  <h2>红线（代码硬实现）</h2>
+  <h2 id="s5"><span class="num">05</span>红线（代码硬实现）</h2>
   <ul>
     <li>不碰 <code>20-方法论/全局规则.md</code>（非 wb 来源拒绝）</li>
     <li>不支持 <code>delete</code>（防误删真文件）</li>
@@ -82,12 +111,42 @@ python vault_inbox_daemon.py --once</code></pre>
     <li>完整字段表见 <code>VAULT_WRITE_QUEUE_API.md</code></li>
   </ul>
 
-  <h2>诚实边界</h2>
+  <h2 id="s6"><span class="num">06</span>诚实边界</h2>
   <p>WB 窗口关闭时队列会堆积，但<strong>不丢不冲突</strong>，下轮入库自动消费。这层机制只解决「并发写冲突」，不解决「写的内容对不对」——内容质量仍由各 agent 自己的门禁负责。和本仓库 <a href="https://github.com/koujiaohan/ai-agent-orchestrator">ai-agent-orchestrator</a> 的 Orchestrator 是同一类思想：<strong>把「谁能动共享状态」收敛成唯一一个进程</strong>。</p>
 
-  <blockquote><strong>一句话价值：</strong>多 agent 协作最容易翻车的不是模型不够聪明，而是共享状态被并发写坏。队列 + 单写者，是把「协作」从 demo 变成可长期跑的生产系统的关键一招。</blockquote>
+  
+  <h2 id="s6"><span class="num">06</span>为什么不用「文件锁」而用队列</h2>
+  <p>一个自然的问题是：既然是并发写，为什么不上文件锁？原因是这个文件系统的「写」不只是改文件，还要 git commit + 重建索引，是一串动作。锁只能保护某个瞬间，保护不了一整串操作；而且死锁、锁文件残留、跨进程锁语义差异，在 Windows / Linux 混用环境里都是坑。</p>
+  <p>队列把「谁能让共享状态变化」从时间竞争变成了<strong>顺序消费</strong>——不需要锁，因为没有竞争。这个思路跟我在 Forge 里做的 watchdog、在小程序里做的回执串行是同一套：<strong>与其管理并发，不如干脆取消并发</strong>。大多数 agent 协作场景里，写操作的吞吐量根本不是瓶颈，稳定性和不丢数据才是。</p>
 
-  <a class="back" href="../index.html">← 返回首页</a>
+  <div class="callout"><span class="callout-label">一句话价值</span><p>多 agent 协作最容易翻车的不是模型不够聪明，而是共享状态被并发写坏。队列 + 单写者，是把「协作」从 demo 变成可长期跑的生产系统的关键一招。</p></div>
+
+  <div class="article-end"><a class="back" href="../index.html">← 返回全部文章</a></div>
 </article>
+<aside class="toc"><div class="toc-box">
+<div class="toc-title">本文目录</div>
+<a href="#s1">01 一个不显眼但会咬人的坑</a>
+<a href="#s2">02 核心心法：物理单写者</a>
+<a href="#s3">03 架构：队列 + 单写者</a>
+<a href="#s4">04 接入方怎么用</a>
+<a href="#s5">05 红线（代码硬实现）</a>
+<a href="#s6">06 诚实边界</a>
+  <a href="#s6">06 为什么不用「文件锁」而用队列</a>
+</div></aside>
+</div>
+<footer class="footer">
+  <div>© 2026 邢宇 · <a href="https://github.com/koujiaohan">GitHub</a> · <a href="../index.html">博客</a></div>
+  <div class="fmark">built with vanilla html / css / js · no framework</div>
+</footer>
+<script>
+document.getElementById('themeBtn').addEventListener('click',function(){
+  var cur=document.documentElement.dataset.theme==='dark'?'light':'dark';
+  document.documentElement.dataset.theme=cur;try{localStorage.setItem('xy-theme',cur)}catch(e){}
+});
+window.addEventListener('scroll',function(){
+  var h=document.documentElement.scrollHeight-window.innerHeight;
+  document.getElementById('progress').style.width=(h>0?window.scrollY/h*100:0)+'%';
+},{passive:true});
+</script>
 </body>
 </html>

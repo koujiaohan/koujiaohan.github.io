@@ -9,14 +9,37 @@
 <meta property="og:description" content="主 agent 规划 + 子 agent 分工 + 质检门禁的最小可跑骨架。">
 <meta property="og:type" content="article">
 <link rel="stylesheet" href="../assets/style.css">
+<script>try{var t=localStorage.getItem('xy-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
-<article>
-  <h1>一人公司型 agent 团队：主 agent 怎么编排子 agent</h1>
-  <div class="meta">2026-07 · 多 Agent · 编排 / 协作</div>
+<nav class="site-nav">
+  <div class="nav-inner">
+    <a class="brand" href="../index.html"><span class="brand-mark">XY</span><span>邢宇的技术博客</span></a>
+    <div class="nav-links">
+      <a class="nav-link" href="../index.html#about">关于</a>
+      <a class="nav-link" href="../index.html#posts">文章</a>
+      <a class="nav-link" href="https://github.com/koujiaohan" target="_blank" rel="noopener">GitHub ↗</a>
+      <button class="nav-icon" id="themeBtn" title="切换深浅主题" aria-label="切换深浅主题">◐</button>
+    </div>
+  </div>
+</nav>
+<div class="progress" id="progress"></div>
 
-  <h2>多 agent 的核心不是「更聪明」，是「会分工」</h2>
-  <p>很多人以为 agent 系统的难点是让单个 agent 更聪明。实际落地后你会发现：真正难的是<strong>让多个 agent 各管一摊、互相接力</strong>。一个「主 agent」负责把任务拆开、派发、汇总，若干「子 agent」各司其职，这比一个巨型 prompt 稳定得多。</p>
+<div class="article-wrap">
+<article class="article">
+  <div class="breadcrumb"><a href="../index.html">首页</a> / 项目笔记</div>
+  <h1>一人公司型 agent 团队：主 agent 怎么编排子 agent</h1>
+  <div class="meta"><span>2026-07 · 多 Agent · 编排 / 协作</span><span>约 7 分钟</span></div>
+
+  <h2 id="s1"><span class="num">01</span>多 agent 的核心不是「更聪明」，是「会分工」</h2>
+  <p class="lead">很多人以为 agent 系统的难点是让单个 agent 更聪明。实际落地后你会发现：真正难的是<strong>让多个 agent 各管一摊、互相接力</strong>。一个「主 agent」负责把任务拆开、派发、汇总，若干「子 agent」各司其职，这比一个巨型 prompt 稳定得多。</p>
+  <div class="metrics">
+    <div class="metric"><span class="n">1</span><span class="l">主 agent 编排</span></div>
+    <div class="metric"><span class="n">3</span><span class="l">specialist 角色</span></div>
+    <div class="metric"><span class="n">1 处</span><span class="l">最容易写错的门禁</span></div>
+    <div class="metric"><span class="n">0 行</span><span class="l">换模型要改的调度代码</span></div>
+  </div>
+
 
   <figure class="figure">
     <svg viewBox="0 0 680 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="主 agent 编排三个子 agent 的架构图">
@@ -53,9 +76,11 @@
     <figcaption>架构：主 agent 规划派发，三个 specialist 各司其职，Critic 对写稿产物做门禁。</figcaption>
   </figure>
 
-  <h2>架构：Orchestrator + 三个 specialist</h2>
+  <h2 id="s2"><span class="num">02</span>架构：Orchestrator + 三个 specialist</h2>
   <p>最小可跑骨架（来自 <a href="https://github.com/koujiaohan/ai-agent-orchestrator">ai-agent-orchestrator</a>）：</p>
-  <pre><code>class Orchestrator:
+  <div class="code">
+<div class="code-head"><i></i><i></i><i></i><span class="lang">code</span></div>
+<pre><code>class Orchestrator:
     def __init__(self):
         self.workers = {
             "research": ResearcherAgent(),
@@ -71,10 +96,13 @@
             res = self.route(Task(task.name, payload))
             results[task.name] = res.output
         return results</code></pre>
+</div>
 
-  <h2>最容易写错的地方：质检门禁</h2>
+  <h2 id="s3"><span class="num">03</span>最容易写错的地方：质检门禁</h2>
   <p>我第一版让 <code>CriticAgent</code> 检查<strong>原始请求</strong>，结果无论写得多好都误报「内容过短、缺少方案」。正确做法是让它检查<strong>上游产物</strong>——也就是 writer 的输出。这正是「防幻觉」门禁该有的样子：</p>
-  <pre><code>class CriticAgent(BaseAgent):
+  <div class="code">
+<div class="code-head"><i></i><i></i><i></i><span class="lang">code</span></div>
+<pre><code>class CriticAgent(BaseAgent):
     role = "critic"
     def _respond(self, text):
         issues = []
@@ -83,11 +111,14 @@
         if "方案" not in text:
             issues.append("缺少明确方案描述")
         return "质检通过 ✅" if not issues else "需修改：" + "；".join(issues)</code></pre>
+</div>
   <p>修完之后，流水线输出变成「调研 → 写稿 → 质检通过 ✅」，逻辑自洽。</p>
 
-  <h2>怎么接真实大模型</h2>
+  <h2 id="s4"><span class="num">04</span>怎么接真实大模型</h2>
   <p>演示里 <code>_respond</code> 是规则化假数据，保证 clone 即跑。生产环境只需把各子 agent 的 <code>_respond</code> 换成 API 调用，<strong>调度、路由、汇总逻辑一行都不用改</strong>——这就是「编排层」与「执行层」解耦的价值：</p>
-  <pre><code>class ResearcherAgent(BaseAgent):
+  <div class="code">
+<div class="code-head"><i></i><i></i><i></i><span class="lang">code</span></div>
+<pre><code>class ResearcherAgent(BaseAgent):
     role = "researcher"
     def _respond(self, text):
         resp = openai.chat.completions.create(
@@ -95,10 +126,39 @@
             messages=[{"role": "user", "content": f"调研：{text}"}],
         )
         return resp.choices[0].message.content</code></pre>
+</div>
 
-  <blockquote><strong>一句话价值：</strong>这套骨架是我「一人公司型 agent 团队」的真实缩影——摄取、质检、写稿等流程都由主 agent 编排子 agent 自动跑完。理解了这个结构，你就能把任何重复性脑力活拆给 agent 协作。</blockquote>
+  
+  <h2 id="s5"><span class="num">05</span>什么时候不该用多 agent</h2>
+  <p>多 agent 不是银弹。这套骨架适合的是<strong>角色边界清晰、产物能传递、结果可核验</strong>的任务——调研产出喂给写稿，写稿产出喂给质检，每一步的输出都是下一步明确的输入。如果一件事需要同一个上下文反复横跳、或者根本没有清晰的中间产物，硬拆成多 agent 只会增加协调成本。</p>
+  <p>我判断要不要拆的标准很简单：<strong>能不能画出一条清晰的流水线图</strong>。画得出来，就拆；画出来全是双向箭头和循环，说明这活儿更适合一个 agent 带着完整上下文做。这也是为什么我在小车和求职项目里强调「可核验」——不只是为了防止自己骗自己，也是为了判断这件事到底能不能交给流水线。</p>
 
-  <a class="back" href="../index.html">← 返回首页</a>
+  <div class="callout"><span class="callout-label">一句话价值</span><p>这套骨架是我「一人公司型 agent 团队」的真实缩影——摄取、质检、写稿等流程都由主 agent 编排子 agent 自动跑完。理解了这个结构，你就能把任何重复性脑力活拆给 agent 协作。</p></div>
+
+  <div class="article-end"><a class="back" href="../index.html">← 返回全部文章</a></div>
 </article>
+<aside class="toc"><div class="toc-box">
+<div class="toc-title">本文目录</div>
+<a href="#s1">01 多 agent 的核心不是更聪明，是会分工</a>
+<a href="#s2">02 架构：Orchestrator + 三个 specialist</a>
+<a href="#s3">03 最容易写错的地方：质检门禁</a>
+<a href="#s4">04 怎么接真实大模型</a>
+  <a href="#s5">05 什么时候不该用多 agent</a>
+</div></aside>
+</div>
+<footer class="footer">
+  <div>© 2026 邢宇 · <a href="https://github.com/koujiaohan">GitHub</a> · <a href="../index.html">博客</a></div>
+  <div class="fmark">built with vanilla html / css / js · no framework</div>
+</footer>
+<script>
+document.getElementById('themeBtn').addEventListener('click',function(){
+  var cur=document.documentElement.dataset.theme==='dark'?'light':'dark';
+  document.documentElement.dataset.theme=cur;try{localStorage.setItem('xy-theme',cur)}catch(e){}
+});
+window.addEventListener('scroll',function(){
+  var h=document.documentElement.scrollHeight-window.innerHeight;
+  document.getElementById('progress').style.width=(h>0?window.scrollY/h*100:0)+'%';
+},{passive:true});
+</script>
 </body>
 </html>

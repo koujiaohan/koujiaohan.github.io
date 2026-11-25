@@ -9,19 +9,44 @@
 <meta property="og:description" content="本地 GPU 转写实战：架构、实测与三个踩坑复盘。">
 <meta property="og:type" content="article">
 <link rel="stylesheet" href="../assets/style.css">
+<script>try{var t=localStorage.getItem('xy-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
-<article>
-  <h1>用 faster-whisper + RTX 4060 把视频转写提速 10 倍</h1>
-  <div class="meta">2026-07 · 本地推理 · faster-whisper / ffmpeg / CUDA</div>
+<nav class="site-nav">
+  <div class="nav-inner">
+    <a class="brand" href="../index.html"><span class="brand-mark">XY</span><span>邢宇的技术博客</span></a>
+    <div class="nav-links">
+      <a class="nav-link" href="../index.html#about">关于</a>
+      <a class="nav-link" href="../index.html#posts">文章</a>
+      <a class="nav-link" href="https://github.com/koujiaohan" target="_blank" rel="noopener">GitHub ↗</a>
+      <button class="nav-icon" id="themeBtn" title="切换深浅主题" aria-label="切换深浅主题">◐</button>
+    </div>
+  </div>
+</nav>
+<div class="progress" id="progress"></div>
 
-  <h2>为什么不直接用云端 ASR</h2>
-  <p>做知识库摄取时，我需要把大量抖音 / B站视频转成文字。一开始用云端 ASR（如 BibiGPT），但很快撞墙：调用额度有限，批量处理长视频会反复耗尽；高峰期还经常返回 500。对一个想「全自动、零干预」的摄取管道来说，云端依赖是不可接受的<strong>单点故障</strong>。</p>
+<div class="article-wrap">
+<article class="article">
+  <div class="breadcrumb"><a href="../index.html">首页</a> / 项目笔记</div>
+  <h1>用 faster-whisper + RTX 4060 把视频转写提速 10 倍</h1>
+  <div class="meta"><span>2026-07 · 本地推理 · faster-whisper / ffmpeg / CUDA</span><span>约 7 分钟</span></div>
+
+  <h2 id="s1"><span class="num">01</span>为什么不直接用云端 ASR</h2>
+  <p class="lead">做知识库摄取时，我需要把大量抖音 / B站视频转成文字。一开始用云端 ASR（如 BibiGPT），但很快撞墙：调用额度有限，批量处理长视频会反复耗尽；高峰期还经常返回 500。对一个想「全自动、零干预」的摄取管道来说，云端依赖是不可接受的<strong>单点故障</strong>。</p>
+  <div class="metrics">
+    <div class="metric"><span class="n">10×</span><span class="l">提速</span></div>
+    <div class="metric"><span class="n">49→5 min</span><span class="l">40 分钟音频</span></div>
+    <div class="metric"><span class="n">1.5 GB</span><span class="l">large-v3 模型</span></div>
+    <div class="metric"><span class="n">0</span><span class="l">数据出本机</span></div>
+  </div>
+
   <p>解法很直接：把转写搬到本地 GPU 上跑。代价是一次性环境部署，收益是<strong>无限额度 + 零延迟瓶颈 + 音视频不出本机</strong>。</p>
 
-  <h2>方案：faster-whisper + ffmpeg + CUDA</h2>
+  <h2 id="s2"><span class="num">02</span>方案：faster-whisper + ffmpeg + CUDA</h2>
   <p>核心两步走：先用 <code>ffmpeg</code> 把任意音视频抽成 16k 单声道 wav（模型输入格式），再用 <code>faster-whisper</code> 在 GPU 上做 CTC 解码。关键代码（来自 <a href="https://github.com/koujiaohan/local-gpu-transcribe">local-gpu-transcribe</a>）：</p>
-  <pre><code>def extract_audio(video_path, out_wav):
+  <div class="code">
+<div class="code-head"><i></i><i></i><i></i><span class="lang">code</span></div>
+<pre><code>def extract_audio(video_path, out_wav):
     cmd = ["ffmpeg", "-y", "-i", video_path,
            "-vn", "-ac", "1", "-ar", "16000", out_wav]
     subprocess.run(cmd, check=True)
@@ -32,28 +57,60 @@ def transcribe(wav_path, model_size="large-v3", device="auto"):
     model = WhisperModel(model_size, device=device, compute_type="float16")
     segments, info = model.transcribe(wav_path, language="zh", beam_size=5)
     return "\n".join(f"[{s.start:.1f}-{s.end:.1f}] {s.text}" for s in segments)</code></pre>
+</div>
 
-  <h2>实测：约 10 倍提速</h2>
+  <h2 id="s3"><span class="num">03</span>实测：约 10 倍提速</h2>
   <p>同一段约 40 分钟音频，在笔记本 RTX 4060 上的对比：</p>
-  <table>
+  <div class="table-wrap"><table>
     <thead><tr><th>方案</th><th>耗时</th><th>额度</th><th>数据出本机</th></tr></thead>
     <tbody>
       <tr><td>云端 ASR（BibiGPT）</td><td>受限于网络/额度</td><td>有限，易耗尽</td><td>❌ 上传云端</td></tr>
       <tr><td>纯 CPU（faster-whisper）</td><td>约 49 分钟</td><td>无限</td><td class="win">✅ 本地</td></tr>
       <tr><td><strong>RTX 4060 (CUDA)</strong></td><td class="win">约 5 分钟</td><td class="win">无限</td><td class="win">✅ 本地</td></tr>
     </tbody>
-  </table>
+  </table></div>
   <p>提速来自两块：一是 GPU 并行解码，二是 <code>faster-whisper</code> 的 CTranslate2 推理后端比原版 Whisper 快得多。<code>large-v3</code> 模型质量已接近云端商用 ASR，日常摄取完全够用。</p>
 
-  <h2>踩过的坑（都是真摔过的）</h2>
+  <h2 id="s4"><span class="num">04</span>踩过的坑（都是真摔过的）</h2>
   <p><strong>1. ffmpeg 必须在 PATH 里。</strong> 子进程调用 <code>ffmpeg</code> 时若找不到会直接抛「未找到 ffmpeg」。Windows 下从 gyan.dev 下 essentials 版，把 <code>bin</code> 加进 PATH，且<strong>重启后端进程</strong>才会生效（已在跑的进程不会自动读到新 PATH）。</p>
   <p><strong>2. 必须装 CUDA 版 PyTorch。</strong> 默认 <code>pip install torch</code> 是 CPU 版，跑起来只走 CPU。要用 GPU 得：</p>
-  <pre><code>pip install torch --index-url https://download.pytorch.org/whl/cu124</code></pre>
+  <div class="code">
+<div class="code-head"><i></i><i></i><i></i><span class="lang">code</span></div>
+<pre><code>pip install torch --index-url https://download.pytorch.org/whl/cu124</code></pre>
+</div>
   <p><strong>3. 模型首次需下载缓存。</strong> <code>large-v3</code> 约 1.5GB，首次运行自动拉取并缓存在本地，之后不再联网。</p>
 
-  <blockquote><strong>一句话价值：</strong>这条管线把「视频 → 文字稿」完全本地化，成为我知识库自动摄取的可靠底座——也是简历里「本地 GPU 推理优化」这条技能的真实出处。</blockquote>
+  
+  <h2 id="s5"><span class="num">05</span>本地化带来的连锁收益</h2>
+  <p>把转写搬到本地之后，收益远不止「快了 10 倍」。最直接的是<strong>音视频不再出本机</strong>——做知识库摄取时经常碰到还没公开的素材，传到第三方 ASR 总归不踏实。其次是<strong>可以随便重跑</strong>：想换个 beam size、想试试新的纠错策略，本地重跑一条视频只要几分钟，不用心疼额度。</p>
+  <p>而「能随便重跑」反过来改变了整个摄取链路的设计——纠错环节敢于做分级策略（高置信自动改、低置信加注待人确认），因为改错了大不了重转一次。如果每次转写都要花钱、都要上传，你就不敢试错，纠错策略也会做得保守。<strong>基础设施的成本结构，会一路影响上层的设计自由度</strong>，这一点在视频渲染和转写两个项目里都验证过了。</p>
 
-  <a class="back" href="../index.html">← 返回首页</a>
+  <div class="callout"><span class="callout-label">一句话价值</span><p>这条管线把「视频 → 文字稿」完全本地化，成为我知识库自动摄取的可靠底座——也是简历里「本地 GPU 推理优化」这条技能的真实出处。</p></div>
+
+  <div class="article-end"><a class="back" href="../index.html">← 返回全部文章</a></div>
 </article>
+<aside class="toc"><div class="toc-box">
+<div class="toc-title">本文目录</div>
+<a href="#s1">01 为什么不直接用云端 ASR</a>
+<a href="#s2">02 方案：faster-whisper + ffmpeg + CUDA</a>
+<a href="#s3">03 实测：约 10 倍提速</a>
+<a href="#s4">04 踩过的坑（都是真摔过的）</a>
+  <a href="#s5">05 本地化带来的连锁收益</a>
+</div></aside>
+</div>
+<footer class="footer">
+  <div>© 2026 邢宇 · <a href="https://github.com/koujiaohan">GitHub</a> · <a href="../index.html">博客</a></div>
+  <div class="fmark">built with vanilla html / css / js · no framework</div>
+</footer>
+<script>
+document.getElementById('themeBtn').addEventListener('click',function(){
+  var cur=document.documentElement.dataset.theme==='dark'?'light':'dark';
+  document.documentElement.dataset.theme=cur;try{localStorage.setItem('xy-theme',cur)}catch(e){}
+});
+window.addEventListener('scroll',function(){
+  var h=document.documentElement.scrollHeight-window.innerHeight;
+  document.getElementById('progress').style.width=(h>0?window.scrollY/h*100:0)+'%';
+},{passive:true});
+</script>
 </body>
 </html>
